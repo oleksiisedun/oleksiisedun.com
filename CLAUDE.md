@@ -4,6 +4,8 @@ Personal portfolio site: a terminal emulator in the browser. Plain HTML/CSS/vani
 
 Setup, architecture overview (with diagram) and deployment live in [README.md](README.md); this file keeps only what an agent needs while editing.
 
+A redesign (notes, bookmarks, Threads publishing, StackChan) is planned but not implemented: [docs/redesign-plan.md](docs/redesign-plan.md).
+
 ## Commands
 
 ```
