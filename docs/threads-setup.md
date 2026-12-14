@@ -1,6 +1,6 @@
 # Налаштування постингу в Threads
 
-Мануал для власника сайту: що зробити на боці Meta й GitHub перед етапом 4 [плану оновлення](redesign-plan.md). Перевірено за документацією 14.12.2026. Інтерфейс Meta часто змінюється, тож назви кнопок можуть трохи відрізнятися.
+Мануал для власника сайту: що зробити на боці Meta й GitHub перед етапом 4 [плану оновлення](redesign-plan.md). Перевірено за документацією та пройдено в панелі Meta (кроки 2–5) 14.12.2026. Інтерфейс Meta часто змінюється, тож назви кнопок можуть трохи відрізнятися.
 
 У підсумку в GitHub Secrets мають з'явитися токен Threads, id користувача та GitHub-токен для оновлення секретів.
 
@@ -54,9 +54,7 @@
 
 ### Спосіб А: кнопка в панелі (простіший)
 
-**Use cases** → **Customize** → **Settings** → внизу **User Token Generator** → **Generate Token** біля свого профілю. Скопіюй токен.
-
-Цього блока немає в офіційних сторінках, які я перевіряв, він описаний лише в сторонніх гайдах. Якщо його немає, скористайся способом Б.
+**Use cases** → **Customize** → **Settings** → внизу **User Token Generator** → **Generate Access Token** біля свого профілю. Скопіюй токен. Кнопка видає одразу довгостроковий токен (так написано в панелі), тож обмінювати його не треба. Працює лише для публічного профілю.
 
 ### Спосіб Б: OAuth вручну
 
@@ -83,7 +81,7 @@
 
 ### Довгостроковий токен (60 днів)
 
-Зроби це після будь-якого способу:
+Потрібно лише після способу Б:
 
 ```sh
 read -rs "APP_SECRET?App secret: "; echo
@@ -92,12 +90,6 @@ curl "https://graph.threads.com/access_token?grant_type=th_exchange_token&client
 ```
 
 У відповіді будуть `access_token` і `expires_in` (близько 5 180 000 секунд). Далі потрібен саме цей токен.
-
-Кнопка з панелі може одразу видати довгостроковий токен, тоді обмін поверне помилку. Перевір це оновленням (працює, коли токену вже є 24 години):
-
-```sh
-curl "https://graph.threads.com/refresh_access_token?grant_type=th_refresh_token&access_token=$TOKEN"
-```
 
 ## 7. User ID і тестовий пост
 
@@ -171,4 +163,3 @@ gh secret set GH_SECRETS_TOKEN
 - [Access tokens and permissions](https://developers.facebook.com/docs/threads/get-started/get-access-tokens-and-permissions)
 - [Long-lived tokens](https://developers.facebook.com/docs/threads/get-started/long-lived-tokens)
 - [Posts](https://developers.facebook.com/docs/threads/posts)
-- [Сторонній гайд про User Token Generator](https://dev.to/actuallyshipped/how-to-get-a-threads-api-access-token-and-what-to-do-when-the-tester-cant-be-added-29lm)
