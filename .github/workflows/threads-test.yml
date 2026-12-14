@@ -1,0 +1,26 @@
+name: Threads test post
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish a test post
+        env:
+          TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          USER_ID: ${{ secrets.THREADS_USER_ID }}
+        run: |
+          set -euo pipefail
+          api=https://graph.threads.com/v1.0
+          container=$(curl -sS -X POST "$api/$USER_ID/threads" \
+            -d media_type=TEXT --data-urlencode "text=Тест API" -d "access_token=$TOKEN")
+          creation_id=$(jq -er .id <<<"$container") || { echo "$container"; exit 1; }
+          sleep 30
+          published=$(curl -sS -X POST "$api/$USER_ID/threads_publish" \
+            -d "creation_id=$creation_id" -d "access_token=$TOKEN")
+          post_id=$(jq -er .id <<<"$published") || { echo "$published"; exit 1; }
+          curl -sS "$api/$post_id?fields=permalink&access_token=$TOKEN" | jq -r .permalink
