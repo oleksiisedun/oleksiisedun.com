@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#111111"/>
-  <polyline points="146,166 254,256 146,346" fill="none" stroke="#00FF41" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="286" y="316" width="150" height="34" rx="6" fill="#00FF41"/>
+  <rect width="512" height="512" fill="#0d0d0d"/>
+  <g transform="translate(66 47) scale(1.9)">
+    <rect x="64" y="160" width="72" height="30" rx="8" fill="#3a3a3a"/>
+    <rect x="20" y="30" width="160" height="136" rx="24" fill="#e8e6e3"/>
+    <rect x="38" y="48" width="124" height="100" rx="14" fill="#000000"/>
+    <ellipse cx="74" cy="94" rx="10" ry="12" fill="#ff7a1a"/>
+    <ellipse cx="126" cy="94" rx="10" ry="12" fill="#ff7a1a"/>
+    <path d="M86 126 H114" fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"/>
+  </g>
 </svg>

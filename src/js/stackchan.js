@@ -8,7 +8,7 @@ import {
 } from './config.js';
 import { faceFor, headPose, pickPhrase } from './stackchan-emotions.js';
 
-const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="StackChan">
+const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Бот">
 <rect class="sc-base" x="64" y="160" width="72" height="30" rx="8"/>
 <g class="sc-head">
 <rect class="sc-shell" x="20" y="30" width="160" height="136" rx="24"/>

@@ -342,60 +342,9 @@ button:disabled {
   text-decoration: none;
 }
 
-/* Glitch on hover (same keyframes as dead.md); the letters are scrambled by js/logo-effect.js. */
+/* The letters are scrambled on hover by js/logo-effect.js (dead.md's text effect). */
 .logo-text {
   display: inline-block;
-}
-
-/* The still link keeps the hover; only the inner text is glitched, so the pointer never "leaves" mid-effect. */
-.logo:hover .logo-text {
-  animation: logo-glitch 0.25s ease-in-out;
-}
-
-@keyframes logo-glitch {
-  0%,
-  100% {
-    clip-path: none;
-    filter: none;
-    transform: translate(0);
-  }
-
-  5% {
-    clip-path: inset(20% 0 60% 0);
-    transform: translate(-3px, -5px) skewX(5deg);
-  }
-
-  10% {
-    clip-path: inset(40% 0 2% 0);
-    transform: translate(5px, 2px) skewX(-5deg);
-  }
-
-  25% {
-    filter: hue-rotate(45deg) saturate(2);
-    transform: translate(-5px, 5px);
-  }
-
-  40% {
-    filter: blur(1px);
-    transform: translate(2px, -2px) skewY(2deg);
-  }
-
-  50% {
-    clip-path: inset(20% 0 20% 0);
-    filter: hue-rotate(180deg) brightness(1.5);
-    transform: translate(0);
-  }
-
-  75% {
-    clip-path: inset(5% 0 42% 0);
-    filter: none;
-    transform: translate(5px, -5px) skewX(8deg);
-  }
-
-  90% {
-    filter: saturate(0.2) blur(10px);
-    transform: translate(-5px, 2px);
-  }
 }
 
 .site-menu {
@@ -892,11 +841,5 @@ kbd {
   .note-list li {
     flex-direction: column;
     gap: 0.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo:hover .logo-text {
-    animation: none;
   }
 }
