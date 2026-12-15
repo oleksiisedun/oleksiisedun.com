@@ -11,7 +11,8 @@
     "format:check": "prettier --check \"**/*.{js,mjs,json}\"",
     "check:sw": "node scripts/check-sw.mjs",
     "check": "npm run lint && npm run lint:css && npm run typecheck && npm run format:check && npm run check:sw && npm run test",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,5 +25,9 @@
     "stylelint-config-recommended": "^18.0.0",
     "typescript": "^7.0.2"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "js-yaml": "^5.6.0",
+    "markdown-it": "^15.1.0"
+  }
 }

@@ -3,7 +3,7 @@ import globals from 'globals';
 import jsdoc from 'eslint-plugin-jsdoc';
 
 export default [
-  { ignores: ['node_modules/'] },
+  { ignores: ['node_modules/', 'dist/'] },
   js.configs.recommended,
   {
     // Modern-JS rules and the "every function needs typed JSDoc" rule from the global conventions.
