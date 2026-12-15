@@ -22,7 +22,7 @@ Run `check` after edits. Individual scripts:
 - `npm run typecheck` — `tsc` over `src/js/` with `checkJs` (non-strict), validating the JSDoc types. DOM lookups need a `/** @type {…} */` cast. ([ADR 0004](docs/decisions/0004-jsdoc-typecheck-non-strict.md))
 - `npm run format:check` / `npm run format` — Prettier for `.js`/`.mjs`/`.json` (CSS, HTML and Markdown are not Prettier-formatted).
 - `npm run check:sw` — `scripts/check-sw.mjs`: the analytics host hardcoded in `src/sw.js` matches `ANALYTICS_ENDPOINT`, and the template still declares `CACHE_NAME`/`CORE_ASSETS` (the build fills those in).
-- `npm test` — Node's built-in runner (`node --test`, no extra dependency) over `tests/*.test.js`: elapsed-duration math (`handlers.js`), `templates.js` output, StackChan's pure logic (`stackchan-emotions.js`), the build (`content.mjs`, rendering, pages, `notes.json`, service worker generation) against `tests/fixtures/content/`, `worker/worker.js` and `scripts/check-sw.mjs`. DOM-heavy code (`terminal.js`, `stackchan.js`, `matrix.js`, `gestures.js`, `site.js`) is deliberately not unit-tested. Add a test alongside any change to the logic above.
+- `npm test` — Node's built-in runner (`node --test`, no extra dependency) over `tests/*.test.js`: elapsed-duration math (`handlers.js`), `templates.js` output, StackChan's pure logic (`stackchan-emotions.js`), the build (`content.mjs`, rendering, pages, `notes.json`, service worker generation) against `tests/fixtures/content/`, `worker/worker.js` and `scripts/check-sw.mjs`. DOM-heavy code (`terminal.js`, `stackchan.js`, `logo-effect.js` wiring, `site.js`) is deliberately not unit-tested. Add a test alongside any change to the logic above.
 
 CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and on PRs. `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages on pushes to `main`.
 
@@ -37,7 +37,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 - `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`, `notes`, `contact`) and static-file/unknown-command fallbacks.
 - `src/js/templates.js` — HTML snippet generators for command output; `src/js/html.js` — `escapeHtml`, shared with the build.
 - `src/js/stackchan.js` / `stackchan-emotions.js` / `css/stackchan.css` — the SVG robot (DOM class + pure logic: faces, head pose, phrase picking).
-- `src/js/matrix.js` / `gestures.js` — Matrix rain overlay and the reusable triple-tap detector (StackChan trigger and the overlay's dismiss).
+- `src/js/logo-effect.js` — logo hover: letters scramble (pure `shuffleLetters` + DOM wiring); the glitch part is the `logo-glitch` keyframes in `site.css`.
 - `src/js/pwa.js` — `registerServiceWorker()`.
 - `src/css/site.css` (tokens, shared primitives, page layouts), `terminal.css` (home only), `stackchan.css`.
 - `src/commands/*.txt` — static text content for simple commands (`help`, `skills`).
@@ -58,8 +58,6 @@ Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (
 
 ## Gotchas
 
-- Easter egg: triple-tapping (touch) or triple-clicking (mouse) a StackChan opens a fullscreen Matrix digital rain overlay (`src/js/matrix.js`); triple-tapping/clicking anywhere while it's open closes it. It's not a terminal command, so it doesn't touch `COMMANDS`/`help.txt`.
-- `matrix.js` can optionally request the Fullscreen API to hide the mobile browser's own address bar/toolbar, gated by `MATRIX_HIDE_BROWSER_CHROME` in `config.js` (off by default). It only works on Android Chrome; on iOS the browser chrome only disappears when the site is launched from the home screen as the installed PWA (`display: standalone` in `manifest.json`).
 - Service worker: nothing to bump by hand — the build injects the shell file list and a content-hashed `CACHE_NAME` into `dist/sw.js`. Anything that should work offline must live under `src/css|js|fonts|icons|commands` (or be `manifest.json`); generated pages are cached at runtime.
 - The terminal's static content lives in `src/commands/*.txt`, which the build copies as-is; `notes.json` is generated and read by the `notes` command.
 - Colors: raw hex only in the `:root` token blocks of `site.css`; the accent is the single `--accent` token.

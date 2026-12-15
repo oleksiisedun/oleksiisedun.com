@@ -2,6 +2,7 @@
 // the StackChan avatar and (on the home page) the terminal.
 
 import { STACKCHAN_GREETING } from './config.js';
+import { initLogoEffect } from './logo-effect.js';
 import { registerServiceWorker } from './pwa.js';
 import { StackChan } from './stackchan.js';
 
@@ -156,6 +157,7 @@ const initAvatarAndTerminal = () => {
   }
 };
 
+document.querySelectorAll('[data-logo]').forEach((logo) => initLogoEffect(/** @type {HTMLElement} */ (logo)));
 initTheme();
 initMenu();
 initToc();

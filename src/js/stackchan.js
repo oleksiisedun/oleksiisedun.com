@@ -1,5 +1,4 @@
 import {
-  MATRIX_TRIPLE_TAP_WINDOW_MS,
   STACKCHAN_BLINK_DURATION,
   STACKCHAN_BLINK_MAX_INTERVAL,
   STACKCHAN_BLINK_MIN_INTERVAL,
@@ -7,8 +6,6 @@ import {
   STACKCHAN_IDLE_SLEEP_MS,
   STACKCHAN_PHRASES,
 } from './config.js';
-import { onTripleTap } from './gestures.js';
-import { openMatrixRain } from './matrix.js';
 import { faceFor, headPose, pickPhrase } from './stackchan-emotions.js';
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="StackChan">
@@ -62,7 +59,6 @@ export class StackChan {
     this.bubble = /** @type {HTMLElement} */ (host.querySelector('.sc-bubble'));
 
     this.setEmotion(this.restingEmotion);
-    onTripleTap(part('.sc'), openMatrixRain, MATRIX_TRIPLE_TAP_WINDOW_MS);
     host.addEventListener('click', () => this.say(pickPhrase(STACKCHAN_PHRASES, this.lastPhrase)));
     if (!this.reduced) this.startLiving();
   }

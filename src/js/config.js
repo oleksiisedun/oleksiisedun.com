@@ -28,6 +28,10 @@ export const CONTACT_LINKS = [
   { label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
 ];
 
+// Logo hover effect (dead.md: scramble every 50 ms, 8 times)
+export const LOGO_SCRAMBLE_INTERVAL_MS = 50;
+export const LOGO_SCRAMBLE_ITERATIONS = 8;
+
 // StackChan avatar tuning
 export const STACKCHAN_MAX_TILT_DEG = 8;
 export const STACKCHAN_MAX_PAN_X = 8; // px in the 200x200 SVG space
@@ -42,23 +46,12 @@ export const STACKCHAN_PHRASES = [
   'Хочеш щось почитати?',
   'Спробуй команду help у терміналі.',
   'Ctrl K — пошук по нотатках.',
-  'Потрійний тап — і щось станеться…',
   'Я просто стежу за курсором.',
 ];
 
 // Terminal timing
 export const SCROLL_REFLOW_DELAY = 50; // ms, allow DOM reflow before scrolling
 export const MOBILE_KEYBOARD_DELAY = 300; // ms, wait for mobile keyboard animation
-
-// Matrix rain tuning (triple-tap/triple-click StackChan easter egg)
-export const MATRIX_CHARS = 'ｦｱｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾔﾕﾗﾘﾜｲﾁﾄﾉﾌﾍﾓﾖﾙﾚﾛﾝ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-export const MATRIX_COLOR = '#00FF41'; // authentic Matrix green, independent of the site theme
-export const MATRIX_FONT_SIZE = 18; // px
-export const MATRIX_FRAME_INTERVAL_MS = 40;
-export const MATRIX_DROP_RESET_CHANCE = 0.975; // probability a column does NOT reset once past the bottom
-export const MATRIX_TRIPLE_TAP_WINDOW_MS = 600;
-// Whether to request fullscreen (hiding the mobile browser's address bar/toolbar) when the rain opens; off by default
-export const MATRIX_HIDE_BROWSER_CHROME = false;
 
 /**
  * @typedef {object} CommandConfig
