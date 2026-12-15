@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-The project is plain JS with no build step. Typed JSDoc is mandatory on every function (global convention), so the types
+The browser code is plain JS with no bundler (the Node build in `scripts/` only renders content; see ADR 0005). Typed JSDoc is mandatory on every function (global convention), so the types
 already exist, but nothing verified them. Full `strict` mode reported about 40 issues, almost all "possibly null" on
 `document.getElementById(...)` in `terminal.js`, which would mean restructuring the DOM-access code.
 

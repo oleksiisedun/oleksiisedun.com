@@ -4,7 +4,7 @@ Personal site: notes and bookmarks (Markdown in `content/`) built into a static 
 
 Setup, architecture overview (with diagram) and deployment live in [README.md](README.md); this file keeps only what an agent needs while editing.
 
-The redesign is being implemented in stages on the `redesign` branch: [docs/redesign-plan.md](docs/redesign-plan.md) (stages 1–4 done; finalization remains).
+The redesign (build step, notes/bookmarks, StackChan, Threads publishing) is implemented; the decisions behind it are in [docs/redesign-plan.md](docs/redesign-plan.md) and [docs/decisions/](docs/decisions/).
 
 ## Commands
 
@@ -54,7 +54,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 
 ## Decision records
 
-Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (service worker as a classic script, icon regeneration, non-strict `checkJs`; 0002 on Mochi is superseded). Read the relevant one before changing that area.
+Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (service worker as a classic script, icon regeneration, non-strict `checkJs`, the custom build and generated service worker, the Threads ledger; 0002 on Mochi is superseded). Read the relevant one before changing that area.
 
 ## Gotchas
 
