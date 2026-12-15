@@ -1,63 +1,285 @@
-// Page bodies for notes, bookmarks and their listings. Pure: entries in, HTML strings out.
+// Page bodies for the home page, notes, categories, bookmarks and 404. Pure: entries in, HTML strings out.
 
-import { escapeHtml, renderMarkdown, renderPage } from './render.mjs';
+import { renderPage } from './layout.mjs';
+import { escapeHtml, renderMarkdown } from './render.mjs';
+import { AUTHOR, CATEGORY_NAMES, UI, categoryName, plural } from './strings.mjs';
 
 /**
  * @typedef {import('./content.mjs').Entry} Entry
+ * @typedef {{ slug: string, name: string, notes: Entry[] }} Category
  */
 
+const LATEST_NOTES = 5;
+
 /**
- * Renders a single `<li>` link for a listing.
- * @param {Entry} entry
+ * Groups notes by category: known categories first (in config order), then the rest alphabetically.
+ * @param {Entry[]} notes - Already sorted newest first; the order is kept inside each group.
+ * @returns {Category[]} Non-empty categories only.
+ */
+export const groupByCategory = (notes) => {
+  /** @type {Map<string, Entry[]>} */
+  const groups = new Map();
+  for (const note of notes) {
+    const slug = note.category ?? '';
+    groups.set(slug, [...(groups.get(slug) ?? []), note]);
+  }
+  const known = Object.keys(CATEGORY_NAMES);
+  /**
+   * @param {string} slug
+   * @returns {number} Position in the configured category order (unknown ones last).
+   */
+  const rank = (/** @type {string} */ slug) => (known.includes(slug) ? known.indexOf(slug) : known.length);
+  return [...groups.keys()]
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    .map((slug) => ({ slug, name: categoryName(slug), notes: groups.get(slug) ?? [] }));
+};
+
+/**
+ * Renders a `<time>` element.
+ * @param {string} date - ISO date.
  * @returns {string} HTML.
  */
-const listItem = (entry) =>
-  `<li><time datetime="${entry.date}">${entry.date}</time> <a href="${escapeHtml(entry.path)}">${escapeHtml(entry.title)}</a></li>`;
+const time = (date) => `<time datetime="${date}">${date}</time>`;
 
 /**
- * Renders the page for one note.
- * @param {Entry} note
+ * Renders tags as a list of chips.
+ * @param {string[]} tags
+ * @returns {string} HTML ('' when there are no tags).
+ */
+const tagList = (tags) =>
+  tags.length ? `<ul class="tags">${tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>` : '';
+
+/**
+ * Renders a notes listing as a `<ul>` (date, title, description).
+ * @param {Entry[]} notes
+ * @returns {string} HTML (an empty-state paragraph when there are no notes).
+ */
+const noteList = (notes) =>
+  notes.length
+    ? `<ul class="note-list">\n${notes
+        .map(
+          (note) =>
+            `<li><a href="${escapeHtml(note.path)}"><span class="note-list-title">${escapeHtml(note.title)}</span>${
+              note.description ? `<span class="note-list-desc">${escapeHtml(note.description)}</span>` : ''
+            }</a>${time(note.date)}</li>`,
+        )
+        .join('\n')}\n</ul>`
+    : `<p class="empty">${UI.emptyList}</p>`;
+
+/**
+ * Renders a terminal-style window frame.
+ * @param {string} title - Text in the title bar.
+ * @param {string} content - Inner HTML.
+ * @param {string} [className] - Extra classes.
+ * @returns {string} HTML.
+ */
+const windowFrame = (title, content, className = '') =>
+  `<div class="window ${className}"><div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${escapeHtml(title)}</span></div><div class="window-body">${content}</div></div>`;
+
+/**
+ * Renders the breadcrumb trail; the last item is the current page and not a link.
+ * @param {{ label: string, href?: string }[]} items
+ * @returns {string} HTML.
+ */
+const breadcrumbs = (items) =>
+  `<nav class="breadcrumbs" aria-label="Breadcrumbs"><ol>${items
+    .map((item) =>
+      item.href
+        ? `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`
+        : `<li aria-current="page">${escapeHtml(item.label)}</li>`,
+    )
+    .join('')}</ol></nav>`;
+
+/**
+ * Renders the left-hand section tree: categories with their notes, current note highlighted.
+ * @param {Category[]} categories
+ * @param {string} currentPath - Site path of the page being rendered.
+ * @returns {string} HTML.
+ */
+const sectionTree = (categories, currentPath) =>
+  `<aside class="tree" aria-label="${UI.sections}"><ul>${categories
+    .map(
+      (category) =>
+        `<li><a class="tree-category" href="/notes/${escapeHtml(category.slug)}/">${escapeHtml(category.name)}</a><ul>${category.notes
+          .map(
+            (note) =>
+              `<li><a href="${escapeHtml(note.path)}"${note.path === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(note.title)}</a></li>`,
+          )
+          .join('')}</ul></li>`,
+    )
+    .join('')}</ul></aside>`;
+
+/**
+ * Renders the home page: hero (avatar slot + terminal window), category cards, latest notes.
+ * @param {Entry[]} notes - All notes, newest first.
  * @returns {string} Full HTML document.
  */
-export const notePage = (note) =>
-  renderPage({
+export const homePage = (notes) => {
+  const cards = groupByCategory(notes)
+    .map(
+      (category) =>
+        `<li><a class="card" href="/notes/${escapeHtml(category.slug)}/"><span class="card-title">${escapeHtml(category.name)}</span><span class="card-meta">${category.notes.length} ${plural(category.notes.length, UI.notesCount)}</span></a></li>`,
+    )
+    .join('');
+  return renderPage({
+    title: AUTHOR,
+    path: '/',
+    body: `<section class="hero">
+<div class="hero-intro">
+<div class="hero-avatar" id="stackchan" aria-hidden="true"></div>
+<h1>${AUTHOR}</h1>
+<p>${UI.tagline}</p>
+</div>
+${windowFrame(UI.terminalTitle, `<p id="terminal-stub">${UI.terminalStub}</p>`, 'hero-terminal')}
+</section>
+<section class="section">
+<h2>${UI.categories}</h2>
+<ul class="cards">${cards}</ul>
+</section>
+<section class="section">
+<h2>${UI.latestNotes}</h2>
+${noteList(notes.slice(0, LATEST_NOTES))}
+<p><a href="/notes/">${UI.allNotes} →</a></p>
+</section>`,
+  });
+};
+
+/**
+ * Renders the page for one note: section tree, breadcrumbs, text, table of contents, discussion link.
+ * @param {Entry} note
+ * @param {Entry[]} allNotes - Every note, for the section tree.
+ * @param {string|null} threadsUrl - Link to the Threads discussion, if the note was published there.
+ * @returns {string} Full HTML document.
+ */
+export const notePage = (note, allNotes, threadsUrl) => {
+  const { html, toc } = renderMarkdown(note.body);
+  const category = note.category ?? '';
+  const tocHtml = toc.length
+    ? `<aside class="toc-wrap"><details class="toc" open><summary>${UI.toc}</summary><ul>${toc
+        .map(
+          (item) =>
+            `<li class="toc-l${item.level}"><a href="#${escapeHtml(item.id)}">${escapeHtml(item.text)}</a></li>`,
+        )
+        .join('')}</ul></details></aside>`
+    : '';
+  const discuss = threadsUrl
+    ? `<p class="discuss"><a class="btn" href="${escapeHtml(threadsUrl)}" rel="noopener">${UI.discuss} →</a></p>`
+    : '';
+  return renderPage({
     title: note.title,
     description: note.description,
     path: note.path,
     type: 'article',
-    body: `<article>
+    section: 'notes',
+    body: `<div class="note-layout">
+${sectionTree(groupByCategory(allNotes), note.path)}
+<article class="note" data-pagefind-body>
+${breadcrumbs([
+  { label: UI.home, href: '/' },
+  { label: UI.notes, href: '/notes/' },
+  { label: categoryName(category), href: `/notes/${category}/` },
+  { label: note.title },
+])}
 <h1>${escapeHtml(note.title)}</h1>
-<p><time datetime="${note.date}">${note.date}</time> · ${escapeHtml(note.category ?? '')}</p>
-${renderMarkdown(note.body)}</article>`,
+<p class="meta">${time(note.date)}${tagList(note.tags)}</p>
+<div class="prose">
+${html}</div>
+${discuss}
+</article>
+${tocHtml}
+</div>`,
   });
+};
 
 /**
- * Renders the notes listing, grouped newest first.
+ * Renders the listing of all notes, grouped by category.
  * @param {Entry[]} notes
  * @returns {string} Full HTML document.
  */
 export const notesIndexPage = (notes) =>
   renderPage({
-    title: 'Нотатки',
+    title: UI.notes,
     path: '/notes/',
-    body: `<h1>Нотатки</h1>\n<ul>\n${notes.map(listItem).join('\n')}\n</ul>`,
+    section: 'notes',
+    body: `<div class="page">
+${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.notes }])}
+<h1>${UI.notes}</h1>
+${
+  notes.length
+    ? groupByCategory(notes)
+        .map(
+          (category) =>
+            `<section class="section"><h2><a href="/notes/${escapeHtml(category.slug)}/">${escapeHtml(category.name)}</a></h2>${noteList(category.notes)}</section>`,
+        )
+        .join('\n')
+    : `<p class="empty">${UI.emptyList}</p>`
+}
+</div>`,
   });
 
 /**
- * Renders the bookmarks feed; each card shows the link and the author's comment.
+ * Renders the listing of notes in one category.
+ * @param {Category} category
+ * @returns {string} Full HTML document.
+ */
+export const categoryPage = (category) =>
+  renderPage({
+    title: category.name,
+    path: `/notes/${category.slug}/`,
+    section: 'notes',
+    body: `<div class="page">
+${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.notes, href: '/notes/' }, { label: category.name }])}
+<h1>${escapeHtml(category.name)}</h1>
+${noteList(category.notes)}
+</div>`,
+  });
+
+/**
+ * Renders the bookmarks feed: one terminal-window card per bookmark with the author's comment.
  * @param {Entry[]} bookmarks
  * @returns {string} Full HTML document.
  */
 export const bookmarksPage = (bookmarks) =>
   renderPage({
-    title: 'Закладки',
+    title: UI.bookmarks,
     path: '/bookmarks/',
-    body: `<h1>Закладки</h1>\n${bookmarks
-      .map(
-        (bookmark) => `<section>
-<h2><a href="${escapeHtml(bookmark.url ?? '')}">${escapeHtml(bookmark.title)}</a></h2>
-<p><time datetime="${bookmark.date}">${bookmark.date}</time></p>
-${renderMarkdown(bookmark.body)}</section>`,
-      )
-      .join('\n')}`,
+    section: 'bookmarks',
+    body: `<div class="page" data-pagefind-body>
+${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.bookmarks }])}
+<h1>${UI.bookmarks}</h1>
+<div class="feed">
+${
+  bookmarks.length
+    ? bookmarks
+        .map((bookmark) => {
+          const url = bookmark.url ?? '';
+          return windowFrame(
+            new URL(url).hostname,
+            `<h2><a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(bookmark.title)}</a></h2>
+<p class="meta">${time(bookmark.date)}${tagList(bookmark.tags)}</p>
+<div class="prose">${renderMarkdown(bookmark.body).html}</div>`,
+            'card-window',
+          );
+        })
+        .join('\n')
+    : `<p class="empty">${UI.emptyList}</p>`
+}
+</div>
+</div>`,
+  });
+
+/**
+ * Renders the 404 page.
+ * @returns {string} Full HTML document.
+ */
+export const notFoundPage = () =>
+  renderPage({
+    title: UI.notFoundTitle,
+    path: '/404.html',
+    body: `<div class="page not-found">
+<div class="hero-avatar" id="stackchan" data-mood="sad" aria-hidden="true"></div>
+<h1>404</h1>
+<p>${UI.notFoundText}</p>
+<p><a class="btn" href="/">${UI.notFoundBack}</a></p>
+</div>`,
   });

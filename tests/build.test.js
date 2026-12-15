@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../scripts/build.mjs';
-import { escapeHtml } from '../scripts/lib/render.mjs';
+import { escapeHtml, renderMarkdown, slugify } from '../scripts/lib/render.mjs';
+import { plural } from '../scripts/lib/strings.mjs';
 
 const FIXTURES = new URL('./fixtures/content', import.meta.url).pathname;
 
@@ -13,17 +14,18 @@ test('build turns a note into an HTML page with Open Graph tags', () => {
   assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 2, bookmarks: 1 });
 
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.match(html, /<title>Перша нотатка<\/title>/);
+  assert.match(html, /<title>Перша нотатка · Oleksii Sedun<\/title>/);
   assert.match(html, /<meta property="og:url" content="https:\/\/oleksiisedun\.com\/notes\/ai\/first-note\/">/);
   assert.match(html, /<strong>жирним<\/strong>/);
-  assert.match(html, /<h2>Розділ<\/h2>/);
+  assert.match(html, /<h2 id="розділ">Розділ<\/h2>/);
 });
 
 test('build escapes raw HTML and drops the threads-break marker', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
   build({ contentDir: FIXTURES, outDir });
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /&lt;script&gt;alert\(1\)/);
   assert.doesNotMatch(html, /threads-break/);
 });
 
@@ -34,11 +36,12 @@ test('build excludes drafts, copies images next to the note and writes listings'
   assert.equal(existsSync(join(outDir, 'notes/ai/first-note/diagram.png')), true);
 
   const notes = readFileSync(join(outDir, 'notes/index.html'), 'utf8');
-  assert.ok(notes.indexOf('Новіша нотатка') < notes.indexOf('Перша нотатка'));
+  assert.match(notes, /Новіша нотатка/);
+  assert.match(notes, /Перша нотатка/);
   assert.doesNotMatch(notes, /Чернетка/);
 
   const bookmarks = readFileSync(join(outDir, 'bookmarks/index.html'), 'utf8');
-  assert.match(bookmarks, /<a href="https:\/\/example\.org\/article">Корисне посилання<\/a>/);
+  assert.match(bookmarks, /<a href="https:\/\/example\.org\/article" rel="noopener">Корисне посилання<\/a>/);
   assert.match(bookmarks, /Мій коментар до закладки/);
 });
 
@@ -51,4 +54,68 @@ test('build copies the static directory first', () => {
 
 test('escapeHtml escapes quotes and angle brackets', () => {
   assert.equal(escapeHtml(`<a href="x">'&'</a>`), '&#60;a href=&#34;x&#34;&#62;&#39;&#38;&#39;&#60;/a&#62;');
+});
+
+test('build writes the home page, category pages and a 404 page', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
+  build({ contentDir: FIXTURES, outDir });
+
+  const home = readFileSync(join(outDir, 'index.html'), 'utf8');
+  assert.match(home, /<a class="card" href="\/notes\/ai\/">/);
+  assert.match(home, /1 нотатка/);
+
+  const category = readFileSync(join(outDir, 'notes/medicine/index.html'), 'utf8');
+  assert.match(category, /Новіша нотатка/);
+  assert.doesNotMatch(category, /Перша нотатка/);
+
+  assert.match(readFileSync(join(outDir, '404.html'), 'utf8'), /<h1>404<\/h1>/);
+});
+
+test('note page has section tree, breadcrumbs, table of contents and a search marker', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
+  build({ contentDir: FIXTURES, outDir });
+  const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
+  assert.match(html, /<a href="\/notes\/ai\/first-note\/" aria-current="page">Перша нотатка<\/a>/);
+  assert.match(html, /class="breadcrumbs"/);
+  assert.match(html, /<a href="#розділ">Розділ<\/a>/);
+  assert.match(html, /data-pagefind-body/);
+  assert.doesNotMatch(html, /Обговорити в Threads/);
+});
+
+test('note page links to the Threads discussion when the ledger has it', () => {
+  const contentDir = mkdtempSync(join(tmpdir(), 'content-'));
+  mkdirSync(join(contentDir, 'notes/ai'), { recursive: true });
+  writeFileSync(join(contentDir, 'notes/ai/a.md'), '---\ntitle: A\ndate: 2026-01-01\n---\nText\n');
+  writeFileSync(
+    join(contentDir, 'threads.json'),
+    JSON.stringify({ 'ai/a': { url: 'https://www.threads.com/@x/post/1' } }),
+  );
+  const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
+  build({ contentDir, outDir });
+  const html = readFileSync(join(outDir, 'notes/ai/a/index.html'), 'utf8');
+  assert.match(html, /href="https:\/\/www\.threads\.com\/@x\/post\/1"/);
+});
+
+test('slugify keeps Cyrillic letters and renderMarkdown de-duplicates heading ids', () => {
+  assert.equal(slugify('Що таке ШІ?'), 'що-таке-ші');
+  assert.equal(slugify('???'), 'section');
+  const { toc, html } = renderMarkdown('## Тест\n\n### Тест\n\n#### Skipped\n');
+  assert.deepEqual(toc, [
+    { level: 2, id: 'тест', text: 'Тест' },
+    { level: 3, id: 'тест-2', text: 'Тест' },
+  ]);
+  assert.match(html, /<h4 id="skipped">/);
+});
+
+test('renderMarkdown highlights known languages at build time and escapes unknown ones', () => {
+  assert.match(renderMarkdown('```js\nconst a = 1;\n```').html, /<span class="hljs-keyword">const<\/span>/);
+  assert.match(renderMarkdown('```nope\n<b>\n```').html, /&lt;b&gt;/);
+});
+
+test('plural picks the Ukrainian form', () => {
+  const forms = ['нотатка', 'нотатки', 'нотаток'];
+  assert.deepEqual(
+    [1, 2, 5, 11, 12, 21, 22, 25].map((n) => plural(n, forms)),
+    ['нотатка', 'нотатки', 'нотаток', 'нотаток', 'нотаток', 'нотатка', 'нотатки', 'нотаток'],
+  );
 });
