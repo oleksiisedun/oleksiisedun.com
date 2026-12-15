@@ -4,3 +4,4 @@ src/commands/
 .claude/
 .playwright-mcp/
 dist/
+content/threads.json

@@ -13,7 +13,8 @@
     "check": "npm run lint && npm run lint:css && npm run typecheck && npm run format:check && npm run check:sw && npm run test",
     "test": "node --test \"tests/**/*.test.js\"",
     "build": "node scripts/build.mjs",
-    "threads:preview": "node scripts/threads-preview.mjs"
+    "threads:preview": "node scripts/threads-preview.mjs",
+    "threads:publish": "node scripts/threads-publish.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

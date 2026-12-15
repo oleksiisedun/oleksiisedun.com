@@ -1,0 +1,65 @@
+name: Threads
+
+# After each successful deploy, publish notes that are not in content/threads.json yet as a Threads chain,
+# commit the updated ledger and redeploy so the notes get their "Discuss in Threads" link.
+# Needs the secrets THREADS_ACCESS_TOKEN and THREADS_USER_ID (see docs/threads-setup.md); without them it does nothing.
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: threads
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publish new notes
+        if: env.THREADS_ACCESS_TOKEN != '' && env.THREADS_USER_ID != ''
+        run: node scripts/threads-publish.mjs
+      # Runs even when publishing failed half way: the ledger must keep the ids of posts that already went out.
+      - name: Commit the ledger
+        id: ledger
+        if: always()
+        run: |
+          if [ -z "$(git status --porcelain content/threads.json)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/threads.json
+          git commit -m "Record published Threads posts"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 5
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # Pushes made with GITHUB_TOKEN do not trigger workflows, so start the deploy explicitly.
+      - name: Redeploy with the discussion links
+        if: steps.ledger.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
