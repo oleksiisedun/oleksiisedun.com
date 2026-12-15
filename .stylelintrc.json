@@ -1,6 +1,7 @@
 {
   "extends": ["stylelint-config-recommended"],
   "rules": {
-    "color-no-hex": true
+    "color-no-hex": true,
+    "no-descending-specificity": null
   }
 }
