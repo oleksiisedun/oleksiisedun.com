@@ -61,3 +61,10 @@ export const plural = (count, forms) => {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
   return forms[2];
 };
+
+/** Text the Threads splitter inserts into posts. */
+export const THREADS_TEXT = {
+  code: '[код — дивись на сайті]',
+  table: '[таблиця — дивись на сайті]',
+  readMore: 'Читати на сайті:',
+};
