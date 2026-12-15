@@ -1,47 +1,58 @@
 # oleksiisedun.com
 
-Personal portfolio site, built as an interactive terminal emulator in the browser. Visitors type commands to explore info about me — work, projects, contact, and more.
+Personal site: notes and bookmarks written as Markdown, built into a static site, with an interactive terminal and a virtual StackChan robot on the home page.
 
 Live at [oleksiisedun.com](https://oleksiisedun.com).
 
 ## Features
 
-- Terminal-style UI with a retro CRT monitor aesthetic
-- Commands: `help`, `skills`, `analytics`, `trackers`, `clear`
+- Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search (Ctrl K), mobile layout
+- Terminal in the hero: `help`, `notes`, `skills`, `contact`, `analytics`, `trackers`, `clear`
+- StackChan: an SVG robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
 - Site analytics proxied through a Cloudflare Worker
-- Installable PWA: the terminal shell works offline; analytics always fetches live
-- Easter egg: triple-tap (touch) or triple-click (mouse) the Mochi robot for a fullscreen Matrix digital rain effect; triple-tap/click anywhere or press Escape to dismiss
+- Installable PWA: pages are network-first, the shell works offline; analytics always fetches live
+- Easter egg: triple-tap (touch) or triple-click (mouse) StackChan for a fullscreen Matrix digital rain effect; triple-tap/click anywhere or press Escape to dismiss
 
 ## Tech
 
-Plain HTML, CSS, and vanilla JavaScript. No framework, no build step — just static files served directly.
+Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts/build.mjs`, `markdown-it`, `highlight.js`, [Pagefind](https://pagefind.app/)) turns `content/` into static HTML in `dist/`. No framework or site generator. The planned rest of the redesign is in [docs/redesign-plan.md](docs/redesign-plan.md).
 
 ## Architecture
 
-`script.js` bootstraps the app by reading `config.js` and wiring CSS variables, then instantiates `Terminal` and `MochiRobot`, and calls `registerServiceWorker()` from `pwa.js`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js`. The `analytics` handler calls the Cloudflare Worker proxy; `trackers` is self-contained. `MochiRobot` also wires up a triple-tap/click easter egg (via the shared `gestures.js` tap detector) that opens a fullscreen Matrix rain overlay from `matrix.js`. `sw.js` caches the static shell for offline use and always lets analytics requests go straight to the network.
+`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons, manifest, service worker template) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json` for the terminal, generates `sw.js` with a content-hashed cache name, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy, `notes` reads `notes.json`). Triple-tapping StackChan opens the Matrix rain overlay.
 
 ```mermaid
 graph TD
-  Entry["script.js\n(entry point)"] --> Config["config.js\n(COMMANDS registry,\ncolors, sizes)"]
-  Entry --> Terminal["terminal.js\n(Terminal class:\ninput, dispatch, output)"]
-  Entry --> Mochi["mochi.js + mochi.css\n(animated robot avatar)"]
-  Entry --> PWA["pwa.js\n(registerServiceWorker)"]
+  Content[("content/\nnotes and bookmarks\n(Markdown)")] --> Build["scripts/build.mjs"]
+  Src[("src/\ncss, js, fonts,\nicons, sw.js template")] --> Build
+  Build --> Dist[("dist/\nHTML pages, notes.json,\ngenerated sw.js")]
+  Build --> Pagefind["Pagefind\nsearch index"]
+  Pagefind --> Dist
 
-  Terminal -->|static commands| StaticFiles[("commands/*.txt\n(help, skills)")]
-  Terminal -->|dynamic commands| Handlers["handlers.js\n(COMMAND_HANDLERS)"]
+  Site["site.js\n(theme, menu, search)"] --> StackChan["stackchan.js\n(SVG robot)"]
+  Site --> Terminal["terminal.js\n(home page only)"]
+  Site --> PWA["pwa.js\n(registerServiceWorker)"]
 
-  Mochi -->|triple-tap or click| Gestures["gestures.js\n(onTripleTap)"]
-  Mochi -->|opens| Matrix["matrix.js\n(fullscreen rain overlay)"]
-  Matrix -->|triple-tap to close| Gestures
-
+  StackChan -->|triple-tap| Matrix["matrix.js\n(fullscreen rain overlay)"]
+  Terminal -->|static commands| StaticFiles[("commands/*.txt")]
+  Terminal -->|dynamic commands| Handlers["handlers.js"]
+  Handlers -->|notes| NotesJson[("notes.json")]
   Handlers -->|analytics| Worker["worker/worker.js\n(Cloudflare Worker)"]
   Worker -->|proxies| CFAnalytics[("Cloudflare\nAnalytics GraphQL")]
 
-  Handlers --> Templates["templates.js\n(HTML snippet generators)"]
-
-  PWA -->|registers| SW["sw.js\n(cache-first shell,\nnetwork-only APIs)"]
-  SW -.->|precaches| Shell[("index.html, css/, js/,\ncommands/, manifest.json, icons/")]
+  PWA -->|registers| SW["sw.js\n(pages network-first,\nassets cached,\nAPI network-only)"]
 ```
+
+## Writing content
+
+Add a Markdown file and push to `main`:
+
+```
+content/notes/<category>/<slug>.md
+content/bookmarks/<slug>.md
+```
+
+Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`; bookmarks also need `url`. Category display names live in `scripts/lib/strings.mjs`.
 
 ## Getting started
 
@@ -49,21 +60,26 @@ Requires Node.js 20.19+ (CI uses 22).
 
 ```
 npm install
-npm run dev     # serves src/ at http://localhost:3000
+npm run dev     # builds, then serves dist/ at http://localhost:3000
+npm run build   # content/ + src/ -> dist/ (also the search index)
 npm run check   # aggregate of everything below (seconds, no network)
 ```
 
-Individual checks: `npm run lint` (ESLint), `lint:css` (Stylelint), `typecheck` (`tsc` over the JSDoc types), `format:check` (Prettier), `check:sw` (service-worker precache and cache-version check), `test` (Node's built-in runner). Details in [CLAUDE.md](CLAUDE.md#commands).
+Individual checks: `npm run lint` (ESLint), `lint:css` (Stylelint), `typecheck` (`tsc` over the JSDoc types), `format:check` (Prettier), `check:sw` (analytics host in the service worker template matches `config.js`), `test` (Node's built-in runner). Details in [CLAUDE.md](CLAUDE.md#commands).
 
 ## Usage
 
-Type a command at the prompt and press Enter:
+Type a command at the terminal prompt and press Enter:
 
 ```
 $ help        # list available commands
-$ skills      # my skills
+$ notes       # latest notes
 $ analytics   # live site stats (needs the Worker to be reachable)
 ```
+
+## Credits
+
+StackChan is drawn after the open-source [Stack-chan](https://github.com/stack-chan/stack-chan) robot, and its emotions follow [m5stack-avatar](https://github.com/stack-chan/m5stack-avatar).
 
 ## Decision records
 
@@ -71,5 +87,5 @@ Non-obvious design choices are documented in [docs/decisions/](docs/decisions/).
 
 ## Deployment
 
-- The static site (`src/`) deploys via GitHub Pages using `.github/workflows/deploy.yml`, which uploads `src/` as the Pages artifact (Pages source must be set to "GitHub Actions"). The custom domain lives in `src/CNAME`.
+- `npm run build` produces `dist/`, which `.github/workflows/deploy.yml` uploads as the GitHub Pages artifact on pushes to `main` (Pages source must be set to "GitHub Actions"). The custom domain lives in `src/CNAME`.
 - `worker/worker.js` is a separate Cloudflare Worker, deployed independently — it's not part of the static site build.

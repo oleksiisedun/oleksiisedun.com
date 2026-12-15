@@ -21,4 +21,4 @@ hostname in `NETWORK_ONLY_HOSTS` instead of importing it.
 - The duplicate can drift. `npm run check:sw` (`scripts/check-sw.mjs`) fails if `NETWORK_ONLY_HOSTS` doesn't include the
   host of `ANALYTICS_ENDPOINT`.
 - `sw.js` can't use `import`; keep it dependency-free.
-- Precached files and `CACHE_NAME` are checked by the same script (see the Gotchas in `CLAUDE.md`).
+- `src/sw.js` is a template: the build (`scripts/lib/service-worker.mjs`) injects `CORE_ASSETS` and a content-hashed `CACHE_NAME`, so there is nothing to keep in sync by hand besides the host.

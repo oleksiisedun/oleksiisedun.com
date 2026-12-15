@@ -1,61 +1,63 @@
 # oleksiisedun.com
 
-Personal portfolio site: a terminal emulator in the browser. Plain HTML/CSS/vanilla JS ES modules, no build step, no framework. `src/` is the deployed site root; everything outside it (`worker/`, `scripts/`, `tests/`, `docs/`, tooling config) is not published.
+Personal site: notes and bookmarks (Markdown in `content/`) built into a static site, with a terminal and a virtual StackChan robot on the home page. Plain HTML/CSS/vanilla JS ES modules in the browser; a small Node build (`scripts/build.mjs`, `markdown-it`, Pagefind) produces `dist/`, which is what gets deployed. `src/` holds the static assets copied into `dist/` (CSS, JS, fonts, icons, manifest, service worker template); everything outside it (`content/`, `worker/`, `scripts/`, `tests/`, `docs/`, tooling config) is not published as-is.
 
 Setup, architecture overview (with diagram) and deployment live in [README.md](README.md); this file keeps only what an agent needs while editing.
 
-A redesign (notes, bookmarks, Threads publishing, StackChan) is planned but not implemented: [docs/redesign-plan.md](docs/redesign-plan.md).
+The redesign is being implemented in stages on the `redesign` branch: [docs/redesign-plan.md](docs/redesign-plan.md) (stages 1–3 done; Threads publishing and finalization remain).
 
 ## Commands
 
 ```
-npm run dev     # serves src/ via `serve src`
+npm run dev     # builds, then serves dist/ via `serve dist`
+npm run build   # content/ + src/ -> dist/ (HTML pages, notes.json, generated sw.js, Pagefind index)
 npm run check   # aggregate: lint + lint:css + typecheck + format:check + check:sw + test (seconds, no network)
 ```
 
 Run `check` after edits. Individual scripts:
 
 - `npm run lint` — ESLint: modern-JS rules (`no-var`, `prefer-const`, `prefer-arrow-callback`, `prefer-template`) and typed JSDoc on every function (including nested arrow helpers).
-- `npm run lint:css` — Stylelint (`recommended` + `color-no-hex`): raw hex colors belong only in the `:root` token block in `src/css/style.css`; use `var(--…)` elsewhere.
+- `npm run lint:css` — Stylelint (`recommended` + `color-no-hex`): raw hex colors belong only in the `:root` token blocks in `src/css/site.css`; use `var(--…)` elsewhere.
 - `npm run typecheck` — `tsc` over `src/js/` with `checkJs` (non-strict), validating the JSDoc types. DOM lookups need a `/** @type {…} */` cast. ([ADR 0004](docs/decisions/0004-jsdoc-typecheck-non-strict.md))
 - `npm run format:check` / `npm run format` — Prettier for `.js`/`.mjs`/`.json` (CSS, HTML and Markdown are not Prettier-formatted).
-- `npm run check:sw` — `scripts/check-sw.mjs`: every shell file is in `sw.js`'s `CORE_ASSETS`, the analytics host in `sw.js` matches `ANALYTICS_ENDPOINT`, and `CACHE_NAME` is bumped when a precached file changed (vs `HEAD` by default, so it only sees uncommitted changes; after committing, run `npm run check:sw -- origin/main`).
-- `npm test` — Node's built-in runner (`node --test`, no extra dependency) over `tests/*.test.js`: elapsed-duration math (`handlers.js`), `templates.js` output, `worker/worker.js` (CORS, caching, error paths, mocked upstream) and `scripts/check-sw.mjs` (against a fixture site). DOM-heavy code (`terminal.js`, `mochi.js`, `matrix.js`, `gestures.js`) is deliberately not unit-tested. Add a test alongside any change to the logic above.
+- `npm run check:sw` — `scripts/check-sw.mjs`: the analytics host hardcoded in `src/sw.js` matches `ANALYTICS_ENDPOINT`, and the template still declares `CACHE_NAME`/`CORE_ASSETS` (the build fills those in).
+- `npm test` — Node's built-in runner (`node --test`, no extra dependency) over `tests/*.test.js`: elapsed-duration math (`handlers.js`), `templates.js` output, StackChan's pure logic (`stackchan-emotions.js`), the build (`content.mjs`, rendering, pages, `notes.json`, service worker generation) against `tests/fixtures/content/`, `worker/worker.js` and `scripts/check-sw.mjs`. DOM-heavy code (`terminal.js`, `stackchan.js`, `matrix.js`, `gestures.js`, `site.js`) is deliberately not unit-tested. Add a test alongside any change to the logic above.
 
-CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and on PRs, except `check:sw` runs against the PR base / pre-push commit rather than `HEAD`. `.github/workflows/deploy.yml` publishes `src/` to GitHub Pages on pushes to `main`.
+CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and on PRs. `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages on pushes to `main`.
 
 ## Architecture
 
-- `src/index.html` — page shell: terminal screen + status bar (Mochi robot avatar).
-- `src/js/config.js` — central config: prompt text, colors, sizes, and the `COMMANDS` registry.
-- `src/js/terminal.js` — `Terminal` class: input handling, command dispatch, typewriter output, history.
-- `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`) and static-file/unknown-command fallbacks.
-- `src/js/templates.js` — HTML snippet generators for command output (e.g. analytics).
-- `src/js/mochi.js` / `css/mochi.css` — the animated robot avatar in the status bar. Also binds the Matrix rain easter egg (see Gotchas).
-- `src/js/script.js` — entry point; wires config values into CSS variables and bootstraps `Terminal`/`MochiRobot`.
-- `src/js/matrix.js` — `openMatrixRain()`: fullscreen Matrix-style digital rain overlay (canvas-based), closed via `gestures.js`'s triple-tap or Escape.
-- `src/js/gestures.js` — `onTripleTap(element, callback, windowMs)`: reusable triple-tap/triple-click detector (listens on `pointerdown`, so touch and mouse share one handler) used by both the Mochi trigger and the rain overlay's dismiss.
-- `src/js/pwa.js` — `registerServiceWorker()`: registers `sw.js` on `window.load`, called from `script.js`.
-- `src/css/style.css` — terminal/CRT visual styling.
+- `content/notes/<category>/<slug>.md`, `content/bookmarks/<slug>.md` — the content (frontmatter: `title`, `date`, `tags`, `description`, `draft`, `url` for bookmarks, `threads`).
+- `scripts/build.mjs` — the build entry; `scripts/lib/content.mjs` (load + validate), `render.mjs` (markdown-it, heading ids, highlight.js), `layout.mjs` (head/header/footer), `pages.mjs` (page bodies), `strings.mjs` (all UI text, category names), `service-worker.mjs` (precache list + hashed cache name).
+- `src/js/site.js` — client entry on every generated page: theme toggle, burger menu, collapsible TOC, Ctrl K search (Pagefind), creates `StackChan`s, boots the terminal on the home page, registers the service worker.
+- `src/js/config.js` — central config: prompt text, tuning constants, contact links, StackChan phrases, and the `COMMANDS` registry.
+- `src/js/terminal.js` — `Terminal` class: input handling, command dispatch, typewriter output, history. Bound to the ids in the hero markup (`#terminal`, `#output`, `#typer`, `#hidden-input`).
+- `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`, `notes`, `contact`) and static-file/unknown-command fallbacks.
+- `src/js/templates.js` — HTML snippet generators for command output; `src/js/html.js` — `escapeHtml`, shared with the build.
+- `src/js/stackchan.js` / `stackchan-emotions.js` / `css/stackchan.css` — the SVG robot (DOM class + pure logic: faces, head pose, phrase picking).
+- `src/js/matrix.js` / `gestures.js` — Matrix rain overlay and the reusable triple-tap detector (StackChan trigger and the overlay's dismiss).
+- `src/js/pwa.js` — `registerServiceWorker()`.
+- `src/css/site.css` (tokens, shared primitives, page layouts), `terminal.css` (home only), `stackchan.css`.
 - `src/commands/*.txt` — static text content for simple commands (`help`, `skills`).
 - `worker/worker.js` — separate Cloudflare Worker (deployed independently) that proxies Cloudflare Analytics GraphQL API for the `analytics` command.
-- `src/manifest.json` — PWA manifest (name, icons, theme colors); linked from `index.html`.
-- `src/sw.js` — service worker: cache-first for the static shell, network-only (never cached) for the analytics endpoint. Classic (non-module) script that hardcodes the API hostname ([ADR 0001](docs/decisions/0001-classic-service-worker-with-hardcoded-host.md)).
-- `src/icons/` — `icon.svg` is the source PWA icon (hand-drawn `>` `_` terminal-prompt glyph); `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` are rasterized from it. Regeneration procedure (no permanent `sharp` dependency): [ADR 0003](docs/decisions/0003-icons-rasterized-without-permanent-sharp.md).
+- `src/manifest.json` — PWA manifest. `src/sw.js` — service worker *template* (the build writes `dist/sw.js`): pages and JSON network-first, assets stale-while-revalidate, analytics network-only. Classic script with a hardcoded API hostname ([ADR 0001](docs/decisions/0001-classic-service-worker-with-hardcoded-host.md)).
+- `src/icons/` — `icon.svg` is the source PWA icon; PNGs are rasterized from it ([ADR 0003](docs/decisions/0003-icons-rasterized-without-permanent-sharp.md)).
 
 ## Adding a new terminal command
 
 1. Register it in `COMMANDS` in `src/js/config.js` (with a `file` for static `.txt` content, or `null` for a custom handler; built-ins like `clear` are special-cased in `terminal.js` instead).
 2. If static, add the content file under `src/commands/`.
-3. If dynamic, add a handler to `COMMAND_HANDLERS` in `src/js/handlers.js` following the pattern of existing dynamic commands (`analytics`, `trackers`).
+3. If dynamic, add a handler to `COMMAND_HANDLERS` in `src/js/handlers.js` following the pattern of existing dynamic commands (`analytics`, `trackers`, `notes`, `contact`).
 4. Update `src/commands/help.txt` to document the new command.
 
 ## Decision records
 
-Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (service worker as a classic script, Mochi click-through, icon regeneration, non-strict `checkJs`). Read the relevant one before changing that area.
+Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (service worker as a classic script, icon regeneration, non-strict `checkJs`; 0002 on Mochi is superseded). Read the relevant one before changing that area.
 
 ## Gotchas
 
-- Easter egg: triple-tapping (touch) or triple-clicking (mouse) the Mochi robot opens a fullscreen Matrix digital rain overlay (`src/js/matrix.js`); triple-tapping/clicking anywhere while it's open closes it. It's not a terminal command, so it doesn't touch `COMMANDS`/`help.txt`. `.mochi-wrapper` is click-through and `.mochi-head` opts back in — see [ADR 0002](docs/decisions/0002-mochi-wrapper-click-through.md).
-- `matrix.js` can optionally request the Fullscreen API to hide the mobile browser's own address bar/toolbar, gated by `MATRIX_HIDE_BROWSER_CHROME` in `config.js` (off by default). When enabled, this only works on Android Chrome — iOS Safari doesn't support fullscreening an arbitrary element, so the request silently no-ops there; on iOS the browser chrome only fully disappears when the site is launched from the home screen as the installed PWA (`display: standalone` in `manifest.json`).
-- Any change to a file listed in `sw.js`'s `CORE_ASSETS` (e.g. `src/commands/help.txt`, any `src/js/*.js` shell file) must be paired with bumping `CACHE_NAME` in `sw.js` (`npm run check:sw` fails if you forget). A new shell file must also be added to `CORE_ASSETS` (same check). Without it, returning visitors keep getting the old cached version served cache-first — the deploy looks broken client-side even though the source is correct.
+- Easter egg: triple-tapping (touch) or triple-clicking (mouse) a StackChan opens a fullscreen Matrix digital rain overlay (`src/js/matrix.js`); triple-tapping/clicking anywhere while it's open closes it. It's not a terminal command, so it doesn't touch `COMMANDS`/`help.txt`.
+- `matrix.js` can optionally request the Fullscreen API to hide the mobile browser's own address bar/toolbar, gated by `MATRIX_HIDE_BROWSER_CHROME` in `config.js` (off by default). It only works on Android Chrome; on iOS the browser chrome only disappears when the site is launched from the home screen as the installed PWA (`display: standalone` in `manifest.json`).
+- Service worker: nothing to bump by hand — the build injects the shell file list and a content-hashed `CACHE_NAME` into `dist/sw.js`. Anything that should work offline must live under `src/css|js|fonts|icons|commands` (or be `manifest.json`); generated pages are cached at runtime.
+- The terminal's static content lives in `src/commands/*.txt`, which the build copies as-is; `notes.json` is generated and read by the `notes` command.
+- Colors: raw hex only in the `:root` token blocks of `site.css`; the accent is the single `--accent` token.
