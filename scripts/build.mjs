@@ -9,6 +9,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from './lib/content.mjs';
+import { writeServiceWorker } from './lib/service-worker.mjs';
 import {
   bookmarksPage,
   categoryPage,
@@ -71,6 +72,7 @@ export const build = ({ contentDir, outDir, staticDir }) => {
   for (const category of groupByCategory(notes)) writePage(outDir, `/notes/${category.slug}/`, categoryPage(category));
   writePage(outDir, '/bookmarks/', bookmarksPage(bookmarks));
   writeFileSync(join(outDir, '404.html'), notFoundPage());
+  if (staticDir) writeServiceWorker(outDir);
 
   return { notes: notes.length, bookmarks: bookmarks.length };
 };

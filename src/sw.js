@@ -1,41 +1,17 @@
 // Classic (non-module) service worker: kept dependency-free so it runs in every
 // browser without relying on module-worker support.
+//
+// This file is a template: `scripts/build.mjs` fills in CACHE_NAME (a hash of the shell
+// files) and CORE_ASSETS (every shell file) when it writes dist/sw.js.
 
-const CACHE_NAME = 'oleksiisedun-shell-v9';
+const CACHE_NAME = 'dev';
 
-// Same-origin shell files needed for the terminal to load offline. Must all
+// Same-origin shell files needed to load the home page and terminal offline. Must all
 // succeed at install time (cache.addAll is atomic).
-const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/css/style.css',
-  '/css/mochi.css',
-  '/css/site.css',
-  '/js/config.js',
-  '/js/script.js',
-  '/js/terminal.js',
-  '/js/handlers.js',
-  '/js/templates.js',
-  '/js/mochi.js',
-  '/js/gestures.js',
-  '/js/matrix.js',
-  '/js/pwa.js',
-  '/js/site.js',
-  '/commands/help.txt',
-  '/commands/skills.txt',
-  '/icons/icon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-];
+const CORE_ASSETS = ['/'];
 
-// Cross-origin assets (fonts, icon script) — best-effort, must not block install.
-const OPTIONAL_ASSETS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=VT323&display=swap',
-  'https://code.iconify.design/3/3.1.0/iconify.min.js',
-];
+// Cross-origin assets (terminal icons) — best-effort, must not block install.
+const OPTIONAL_ASSETS = ['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'];
 
 // Dynamic API host: always network, never cached. Duplicated from
 // js/config.js's ANALYTICS_ENDPOINT — a classic-script service worker
@@ -63,23 +39,43 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * Pages: network first so note lists never go stale; fall back to the cached copy (or the home page) offline.
+ * @param {Request} request
+ * @returns {Promise<Response>}
+ */
+const networkFirst = async (request) => {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch {
+    return (await cache.match(request)) ?? (await cache.match('/')) ?? Response.error();
+  }
+};
+
+/**
+ * Assets: serve the cached copy immediately and refresh it in the background.
+ * @param {Request} request
+ * @returns {Promise<Response>}
+ */
+const staleWhileRevalidate = async (request) => {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => cached);
+  return cached || network;
+};
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (NETWORK_ONLY_HOSTS.includes(new URL(request.url).hostname)) return;
 
-  const url = new URL(event.request.url);
-  if (NETWORK_ONLY_HOSTS.includes(url.hostname)) return;
-
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(event.request);
-      const network = fetch(event.request)
-        .then((response) => {
-          if (response.ok) cache.put(event.request, response.clone());
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })(),
-  );
+  event.respondWith(request.mode === 'navigate' ? networkFirst(request) : staleWhileRevalidate(request));
 });

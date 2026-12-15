@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # check-sw diffs against the base commit
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -22,5 +20,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test
-      # Compare against the PR base, or the previous commit on a push to main.
-      - run: node scripts/check-sw.mjs ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: npm run check:sw
