@@ -1,4 +1,5 @@
 import { CSS_CLASS } from './config.js';
+import { escapeHtml } from './html.js';
 
 /**
  * @typedef {object} CountryStat
@@ -112,4 +113,45 @@ export const generateUnknownCommandTemplate = (command, commands) => {
     `Available commands:\n${rows}\n` +
     `Type 'help' for more information.\n`
   );
+};
+
+/**
+ * @typedef {object} NoteSummary
+ * @property {string} title
+ * @property {string} path - Site path of the note.
+ * @property {string} date - ISO date.
+ * @property {string} categoryName - Display name of the note's category.
+ */
+
+/**
+ * Renders the latest notes as a dated list of links.
+ * @param {NoteSummary[]} notes - Newest first.
+ * @returns {string} HTML markup for the notes listing.
+ */
+export const generateNotesTemplate = (notes) => {
+  if (notes.length === 0) return `${sectionHeader('Notes')}\n\nNo notes yet.\n`;
+  const rows = notes
+    .map(
+      (note) =>
+        `${valueSpan(note.date)}  <a href="${escapeHtml(note.path)}">${escapeHtml(note.title)}</a> ` +
+        `<span class="${CSS_CLASS.NOTE_TEXT}">${escapeHtml(note.categoryName)}</span>`,
+    )
+    .join('\n');
+  return `${sectionHeader('Notes')}\n\n${rows}\n\nAll notes: <a href="/notes/">/notes/</a>\n`;
+};
+
+/**
+ * Renders contact links, one per line with aligned labels.
+ * @param {{ label: string, href: string }[]} links
+ * @returns {string} HTML markup for the contact list.
+ */
+export const generateContactTemplate = (links) => {
+  const width = Math.max(...links.map((link) => link.label.length));
+  const rows = links
+    .map(
+      (link) =>
+        `${link.label.padEnd(width)}  <a href="${escapeHtml(link.href)}">${escapeHtml(link.href.replace(/^mailto:/, ''))}</a>`,
+    )
+    .join('\n');
+  return `${sectionHeader('Contact')}\n\n${rows}\n`;
 };

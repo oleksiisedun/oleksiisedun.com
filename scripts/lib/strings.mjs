@@ -1,17 +1,9 @@
 // All interface text and site-wide constants in one place, so a second language can be added later.
 
-import { GITHUB_PROFILE_URL } from '../../src/js/config.js';
-
 /** Canonical origin of the deployed site (matches `src/CNAME`). */
 export const SITE_URL = 'https://oleksiisedun.com';
 
 export const AUTHOR = 'Oleksii Sedun';
-
-export const LINKS = {
-  github: GITHUB_PROFILE_URL,
-  linkedin: 'https://www.linkedin.com/in/oleksiisedun/',
-  email: 'mailto:oleksiisedun@gmail.com',
-};
 
 /** Display names for note categories; an unknown category falls back to its slug. */
 export const CATEGORY_NAMES = /** @type {Record<string, string>} */ ({
@@ -42,7 +34,8 @@ export const UI = {
   emptyList: 'Тут поки порожньо.',
   notesCount: ['нотатка', 'нотатки', 'нотаток'],
   terminalTitle: 'terminal',
-  terminalStub: 'Термінал з’явиться тут після етапу 3.',
+  terminalHint: "Type 'help' to see available commands.",
+  terminalInput: 'Terminal input',
   notFoundTitle: 'Сторінку не знайдено',
   notFoundText: 'Тут нічого немає.',
   notFoundBack: 'На головну',

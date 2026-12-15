@@ -8,8 +8,6 @@ import {
 } from './config.js';
 import { COMMAND_HANDLERS, handleStaticCommand, handleUnknownCommand } from './handlers.js';
 
-const CYRILLIC_PATTERN = /[\u0400-\u04FF]/g;
-
 export class Terminal {
   /**
    * Sets up DOM references and starts the boot sequence.
@@ -21,6 +19,7 @@ export class Terminal {
     this.promptSpan = document.querySelector('.command-line .prompt');
     this.commandLine = /** @type {HTMLElement} */ (document.querySelector('.command-line'));
     this.terminalElement = document.getElementById('terminal');
+    this.windowElement = this.terminalElement.closest('.window');
     this.commandHistory = [];
     this.historyIndex = 0;
 
@@ -33,7 +32,8 @@ export class Terminal {
    */
   init() {
     this.promptSpan.textContent = PROMPT_TEXT;
-    this.setPromptReady(true);
+    // Do not grab focus on load: the terminal sits in a page, and focusing would pop up the mobile keyboard.
+    this.setPromptReady(true, false);
     this.bindEvents();
   }
 
@@ -58,13 +58,14 @@ export class Terminal {
   /**
    * Shows or hides the command prompt and toggles the hidden input accordingly.
    * @param {boolean} isReady - Whether the prompt should be shown and accept input.
+   * @param {boolean} [focus=true] - Whether to focus the input when showing the prompt.
    * @returns {void}
    */
-  setPromptReady(isReady) {
+  setPromptReady(isReady, focus = true) {
     if (isReady) {
       this.commandLine.style.display = 'flex';
       this.hiddenInput.disabled = false;
-      this.hiddenInput.focus();
+      if (focus) this.hiddenInput.focus({ preventScroll: true });
       // Delay slightly to allow DOM reflow for display:flex and mobile keyboard animation
       setTimeout(() => this.scrollToBottom(), SCROLL_REFLOW_DELAY);
     } else {
@@ -224,7 +225,7 @@ export class Terminal {
    */
   bindEvents() {
     this.hiddenInput.addEventListener('input', () => {
-      const filtered = this.hiddenInput.value.replace(CYRILLIC_PATTERN, '').toLowerCase();
+      const filtered = this.hiddenInput.value.toLowerCase();
       if (filtered !== this.hiddenInput.value) {
         this.setInput(filtered);
       }
@@ -271,18 +272,10 @@ export class Terminal {
       }
     });
 
-    document.addEventListener('click', (e) => {
-      // Don't steal focus for taps on the Mochi avatar or the Matrix rain overlay.
-      // Explicitly blur (rather than just skipping focus()) so the hidden input's
-      // DOM focus state can't linger stale after a non-JS keyboard dismissal (e.g.
-      // Android's back button), which some mobile browsers reinterpret as a cue to
-      // re-show the keyboard on the next unrelated tap.
-      const target = /** @type {Element} */ (e.target);
-      if (target.closest('.mochi-head') || target.closest('.matrix-overlay')) {
-        this.hiddenInput.blur();
-        return;
-      }
-      this.hiddenInput.focus();
+    // Clicking inside the terminal window focuses the input, unless the click was on a link or ended a text selection.
+    this.windowElement.addEventListener('click', (e) => {
+      if (/** @type {Element} */ (e.target).closest('a') || window.getSelection()?.toString()) return;
+      this.hiddenInput.focus({ preventScroll: true });
     });
   }
 }

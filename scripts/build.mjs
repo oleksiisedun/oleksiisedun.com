@@ -19,6 +19,7 @@ import {
   notFoundPage,
   notesIndexPage,
 } from './lib/pages.mjs';
+import { categoryName } from './lib/strings.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -72,6 +73,14 @@ export const build = ({ contentDir, outDir, staticDir }) => {
   for (const category of groupByCategory(notes)) writePage(outDir, `/notes/${category.slug}/`, categoryPage(category));
   writePage(outDir, '/bookmarks/', bookmarksPage(bookmarks));
   writeFileSync(join(outDir, '404.html'), notFoundPage());
+  // Read by the terminal's `notes` command.
+  const summaries = notes.map(({ title, path, date, category }) => ({
+    title,
+    path,
+    date,
+    categoryName: categoryName(category ?? ''),
+  }));
+  writeFileSync(join(outDir, 'notes.json'), JSON.stringify({ notes: summaries }));
   if (staticDir) writeServiceWorker(outDir);
 
   return { notes: notes.length, bookmarks: bookmarks.length };

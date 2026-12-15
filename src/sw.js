@@ -40,7 +40,7 @@ self.addEventListener('activate', (event) => {
 });
 
 /**
- * Pages: network first so note lists never go stale; fall back to the cached copy (or the home page) offline.
+ * Pages and JSON data (notes.json): network first so note lists never go stale; fall back to the cached copy (or the home page) offline.
  * @param {Request} request
  * @returns {Promise<Response>}
  */
@@ -77,5 +77,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (NETWORK_ONLY_HOSTS.includes(new URL(request.url).hostname)) return;
 
-  event.respondWith(request.mode === 'navigate' ? networkFirst(request) : staleWhileRevalidate(request));
+  const fresh = request.mode === 'navigate' || new URL(request.url).pathname.endsWith('.json');
+  event.respondWith(fresh ? networkFirst(request) : staleWhileRevalidate(request));
 });

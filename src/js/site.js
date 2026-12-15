@@ -1,4 +1,9 @@
-// Client behavior for the generated pages: theme toggle, mobile menu, collapsible table of contents, search.
+// Client behavior for the generated pages: theme toggle, mobile menu, collapsible table of contents, search,
+// the StackChan avatar and (on the home page) the terminal.
+
+import { STACKCHAN_GREETING } from './config.js';
+import { registerServiceWorker } from './pwa.js';
+import { StackChan } from './stackchan.js';
 
 const MOBILE_QUERY = '(max-width: 56rem)';
 const SEARCH_DEBOUNCE_MS = 150;
@@ -137,7 +142,23 @@ const initSearch = () => {
   });
 };
 
+/**
+ * Creates the StackChan robots, greets from the hero one, and boots the terminal if the page has one.
+ * @returns {void}
+ */
+const initAvatarAndTerminal = () => {
+  document.querySelectorAll('[data-stackchan]').forEach((host) => {
+    const robot = new StackChan(/** @type {HTMLElement} */ (host));
+    if (host.hasAttribute('data-greet')) robot.say(STACKCHAN_GREETING);
+  });
+  if (document.getElementById('terminal')) {
+    import('./terminal.js').then(({ Terminal }) => new Terminal());
+  }
+};
+
 initTheme();
 initMenu();
 initToc();
 initSearch();
+initAvatarAndTerminal();
+registerServiceWorker();

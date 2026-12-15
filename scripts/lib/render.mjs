@@ -2,7 +2,10 @@
 
 import hljs from 'highlight.js/lib/common';
 import MarkdownIt from 'markdown-it';
+import { escapeHtml } from '../../src/js/html.js';
 import { THREADS_BREAK } from './content.mjs';
+
+export { escapeHtml };
 
 /**
  * @typedef {object} TocItem
@@ -10,13 +13,6 @@ import { THREADS_BREAK } from './content.mjs';
  * @property {string} id
  * @property {string} text
  */
-
-/**
- * Escapes text for use in HTML content and double-quoted attributes.
- * @param {string} text
- * @returns {string} Escaped text.
- */
-export const escapeHtml = (text) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 /**
  * Turns heading text into a URL fragment, keeping Cyrillic letters.

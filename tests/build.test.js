@@ -119,3 +119,23 @@ test('plural picks the Ukrainian form', () => {
     ['нотатка', 'нотатки', 'нотаток', 'нотаток', 'нотаток', 'нотатка', 'нотатки', 'нотаток'],
   );
 });
+
+test('build writes notes.json for the terminal and puts the terminal and StackChan on the home page', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
+  build({ contentDir: FIXTURES, outDir });
+  const { notes } = JSON.parse(readFileSync(join(outDir, 'notes.json'), 'utf8'));
+  assert.deepEqual(notes[0], {
+    title: 'Новіша нотатка',
+    path: '/notes/medicine/newer/',
+    date: '2026-12-12',
+    categoryName: 'Медицина',
+  });
+
+  const home = readFileSync(join(outDir, 'index.html'), 'utf8');
+  assert.match(home, /id="terminal"/);
+  assert.match(home, /data-stackchan data-greet/);
+  assert.match(home, /css\/terminal\.css/);
+  const note = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
+  assert.match(note, /stackchan-mini/);
+  assert.doesNotMatch(note, /id="terminal"/);
+});

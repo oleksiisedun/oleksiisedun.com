@@ -11,6 +11,18 @@ import { AUTHOR, CATEGORY_NAMES, UI, categoryName, plural } from './strings.mjs'
 
 const LATEST_NOTES = 5;
 
+/** Markup the browser `Terminal` class binds to (ids are looked up by `src/js/terminal.js`). */
+const terminalMarkup = `<div id="terminal">
+<div id="output"><div class="output-line">${UI.terminalHint}</div></div>
+<div class="command-line">
+<span class="prompt"></span>
+<div class="input-container">
+<span id="typer"></span><span class="cursor">&nbsp;</span>
+<input type="text" id="hidden-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${UI.terminalInput}">
+</div>
+</div>
+</div>`;
+
 /**
  * Groups notes by category: known categories first (in config order), then the rest alphabetically.
  * @param {Entry[]} notes - Already sorted newest first; the order is kept inside each group.
@@ -124,13 +136,14 @@ export const homePage = (notes) => {
   return renderPage({
     title: AUTHOR,
     path: '/',
+    terminal: true,
     body: `<section class="hero">
 <div class="hero-intro">
-<div class="hero-avatar" id="stackchan" aria-hidden="true"></div>
+<div class="stackchan stackchan-hero" data-stackchan data-greet></div>
 <h1>${AUTHOR}</h1>
 <p>${UI.tagline}</p>
 </div>
-${windowFrame(UI.terminalTitle, `<p id="terminal-stub">${UI.terminalStub}</p>`, 'hero-terminal')}
+${windowFrame(UI.terminalTitle, terminalMarkup, 'hero-terminal')}
 </section>
 <section class="section">
 <h2>${UI.categories}</h2>
@@ -277,7 +290,7 @@ export const notFoundPage = () =>
     title: UI.notFoundTitle,
     path: '/404.html',
     body: `<div class="page not-found">
-<div class="hero-avatar" id="stackchan" data-mood="sad" aria-hidden="true"></div>
+<div class="stackchan stackchan-hero" data-stackchan data-mood="sad" data-mood-locked></div>
 <h1>404</h1>
 <p>${UI.notFoundText}</p>
 <p><a class="btn" href="/">${UI.notFoundBack}</a></p>

@@ -1,7 +1,8 @@
 // Shared page shell: head (meta, fonts, theme), header with navigation, search dialog, footer.
 
+import { CONTACT_LINKS, GITHUB_PROFILE_URL } from '../../src/js/config.js';
 import { escapeHtml } from './render.mjs';
-import { AUTHOR, LINKS, SITE_URL, UI } from './strings.mjs';
+import { AUTHOR, SITE_URL, UI } from './strings.mjs';
 
 /**
  * Wraps path data in the shared 24x24 icon `<svg>`.
@@ -29,6 +30,10 @@ export const ICONS = {
   ),
 };
 
+// Only the home page has a terminal; its output uses Font Awesome icons.
+const TERMINAL_HEAD = `<link rel="stylesheet" href="/css/terminal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">`;
+
 // Runs before first paint so the saved (or system) theme never flashes.
 const THEME_BOOT = `try{const t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch{}`;
 
@@ -42,9 +47,10 @@ const FONT_PRELOADS = ['latin', 'cyrillic']
 /**
  * Renders the top navigation, search trigger and theme toggle.
  * @param {'notes'|'bookmarks'|null} section - Marks the matching link as current.
+ * @param {boolean} mini - Whether to show the small StackChan next to the logo.
  * @returns {string} HTML.
  */
-const header = (section) => {
+const header = (section, mini) => {
   /**
    * @param {'notes'|'bookmarks'} key
    * @returns {string} A nav link, marked current when it matches the section.
@@ -52,12 +58,13 @@ const header = (section) => {
   const link = (key) => `<a href="/${key}/"${section === key ? ' aria-current="page"' : ''}>${UI[key]}</a>`;
   return `<header class="site-header">
 <a class="logo" href="/">oleksiisedun<span class="logo-cursor">_</span></a>
+${mini ? '<div class="stackchan stackchan-mini" data-stackchan></div>' : ''}
 <button class="icon-btn burger" type="button" aria-label="${UI.menu}" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>${ICONS.menu}</button>
 <div class="site-menu" id="site-menu">
 <nav class="site-nav" aria-label="${UI.menu}">${link('notes')}${link('bookmarks')}</nav>
 <div class="site-actions">
 <button class="search-btn" type="button" data-search-open>${ICONS.search}<span>${UI.search}</span><kbd>Ctrl K</kbd></button>
-<a class="icon-btn" href="${LINKS.github}" aria-label="GitHub" rel="noopener">${ICONS.github}</a>
+<a class="icon-btn" href="${GITHUB_PROFILE_URL}" aria-label="GitHub" rel="noopener">${ICONS.github}</a>
 <button class="icon-btn" type="button" aria-label="${UI.theme}" data-theme-toggle>${ICONS.sun}${ICONS.moon}</button>
 </div>
 </div>
@@ -75,18 +82,24 @@ const searchDialog = `<dialog class="search" id="search" aria-label="${UI.search
 const footer = `<footer class="site-footer">
 <span>© ${new Date().getFullYear()} ${AUTHOR}</span>
 <nav class="footer-links" aria-label="Contacts">
-<a href="${LINKS.github}" rel="noopener">GitHub</a>
-<a href="${LINKS.linkedin}" rel="noopener">LinkedIn</a>
-<a href="${LINKS.email}">Email</a>
+${CONTACT_LINKS.map((link) => `<a href="${link.href}" rel="noopener">${link.label}</a>`).join('\n')}
 </nav>
 </footer>`;
 
 /**
  * Wraps page content in the full HTML document.
- * @param {{ title: string, description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, body: string }} page
+ * @param {{ title: string, description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, terminal?: boolean, body: string }} page
  * @returns {string} Full HTML document.
  */
-export const renderPage = ({ title, description = '', path, type = 'website', section = null, body }) => {
+export const renderPage = ({
+  title,
+  description = '',
+  path,
+  type = 'website',
+  section = null,
+  terminal = false,
+  body,
+}) => {
   const fullTitle = path === '/' ? AUTHOR : `${title} · ${AUTHOR}`;
   const url = `${SITE_URL}${path}`;
   return `<!DOCTYPE html>
@@ -108,12 +121,14 @@ export const renderPage = ({ title, description = '', path, type = 'website', se
 <link rel="manifest" href="/manifest.json">
 ${FONT_PRELOADS}
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/stackchan.css">
+${terminal ? TERMINAL_HEAD : ''}
 <script>${THEME_BOOT}</script>
 <script type="module" src="/js/site.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">${UI.skip}</a>
-${header(section)}
+${header(section, path !== '/')}
 <main id="main">
 ${body}
 </main>
