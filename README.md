@@ -52,7 +52,9 @@ content/notes/<category>/<slug>.md
 content/bookmarks/<slug>.md
 ```
 
-Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`; bookmarks also need `url`. Category display names live in `scripts/lib/strings.mjs`.
+Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`, `threads: false` (do not post to Threads); bookmarks also need `url`. Category display names live in `scripts/lib/strings.mjs`.
+
+New notes are posted to Threads automatically after deploy (a chain of numbered posts ending with the note link); `npm run threads:preview` shows the split without publishing. Setup and rules: [docs/threads-setup.md](docs/threads-setup.md), [docs/redesign-plan.md](docs/redesign-plan.md).
 
 ## Getting started
 

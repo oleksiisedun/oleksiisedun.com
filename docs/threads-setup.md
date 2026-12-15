@@ -136,7 +136,28 @@ gh secret set THREADS_USER_ID
 gh secret set GH_SECRETS_TOKEN
 ```
 
-Або через **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. App secret для публікації та оновлення токена не потрібен, тож тримай його в менеджері паролів. Назви секретів — пропозиція: workflow ще не написаний.
+Або через **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. App secret для публікації та оновлення токена не потрібен, тож тримай його в менеджері паролів. Саме ці назви читають workflow `.github/workflows/threads.yml` (публікація) і `threads-token.yml` (щотижневе оновлення токена). Поки секретів немає, обидва нічого не роблять.
+
+## 10. Увімкнення публікації
+
+Перш ніж секрети почнуть діяти, зроби **один раз** базову лінію, щоб уже наявні нотатки не полізли в Threads:
+
+```sh
+npm run threads:publish -- --baseline   # записує поточні нотатки в content/threads.json як «оброблені», без мережі
+git add content/threads.json && git commit -m "Baseline Threads ledger" && git push
+```
+
+Далі кожна нова нотатка публікується після деплою сама. Перед комітом нотатки подивись, як вона розіб'ється на пости (нічого не публікується):
+
+```sh
+npm run threads:preview                      # усі нотатки, які ще підуть у Threads
+npm run threads:preview -- ai/my-note        # одна нотатка (категорія/slug)
+```
+
+- Не хочеш публікувати нотатку: `threads: false` у frontmatter. Чернетки (`draft: true`) не публікуються ніколи.
+- За один запуск виходить не більше 3 нотаток (`THREADS_MAX_NOTES`); решта наступного разу.
+- Якщо запуск обірвався посеред ланцюжка, наступний продовжить з місця зупинки. Якщо нотатку відредагували до завершення ланцюжка, workflow зупиниться з помилкою: дороби або видали запис нотатки з `content/threads.json` вручну.
+- Workflow сам комітить `content/threads.json` і запускає деплой, щоб на сторінці нотатки з'явилося посилання «Обговорити в Threads».
 
 ## Чеклист
 
@@ -148,6 +169,7 @@ gh secret set GH_SECRETS_TOKEN
 - [ ] Довгостроковий токен і User ID отримані
 - [ ] Тестовий пост вийшов і видалений
 - [ ] Три секрети в GitHub
+- [ ] Базова лінія `npm run threads:publish -- --baseline` закомічена
 
 ## Обмеження та типові проблеми
 

@@ -4,7 +4,7 @@ Personal site: notes and bookmarks (Markdown in `content/`) built into a static 
 
 Setup, architecture overview (with diagram) and deployment live in [README.md](README.md); this file keeps only what an agent needs while editing.
 
-The redesign is being implemented in stages on the `redesign` branch: [docs/redesign-plan.md](docs/redesign-plan.md) (stages 1–3 done; Threads publishing and finalization remain).
+The redesign is being implemented in stages on the `redesign` branch: [docs/redesign-plan.md](docs/redesign-plan.md) (stages 1–4 done; finalization remains).
 
 ## Commands
 
@@ -16,6 +16,7 @@ npm run check   # aggregate: lint + lint:css + typecheck + format:check + check:
 
 Run `check` after edits. Individual scripts:
 
+- `npm run threads:preview [-- <category>/<slug>]` — shows how notes split into Threads posts, publishes nothing. `npm run threads:publish` (CI only; needs the Meta secrets; `-- --baseline` marks existing notes as handled) publishes new notes.
 - `npm run lint` — ESLint: modern-JS rules (`no-var`, `prefer-const`, `prefer-arrow-callback`, `prefer-template`) and typed JSDoc on every function (including nested arrow helpers).
 - `npm run lint:css` — Stylelint (`recommended` + `color-no-hex`): raw hex colors belong only in the `:root` token blocks in `src/css/site.css`; use `var(--…)` elsewhere.
 - `npm run typecheck` — `tsc` over `src/js/` with `checkJs` (non-strict), validating the JSDoc types. DOM lookups need a `/** @type {…} */` cast. ([ADR 0004](docs/decisions/0004-jsdoc-typecheck-non-strict.md))
@@ -29,6 +30,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 
 - `content/notes/<category>/<slug>.md`, `content/bookmarks/<slug>.md` — the content (frontmatter: `title`, `date`, `tags`, `description`, `draft`, `url` for bookmarks, `threads`).
 - `scripts/build.mjs` — the build entry; `scripts/lib/content.mjs` (load + validate), `render.mjs` (markdown-it, heading ids, highlight.js), `layout.mjs` (head/header/footer), `pages.mjs` (page bodies), `strings.mjs` (all UI text, category names), `service-worker.mjs` (precache list + hashed cache name).
+- `scripts/threads-*.mjs`, `scripts/lib/threads-*.mjs` — Threads publishing: `threads-blocks` (Markdown → plain text blocks), `threads-split` (500-char posts, numbering, link), `threads-api` (Graph API client + token refresh), `threads-ledger` (`content/threads.json`), `threads-publish` (chain publishing with resume). Workflows: `threads.yml` (after each deploy), `threads-token.yml` (weekly refresh). Setup: [docs/threads-setup.md](docs/threads-setup.md).
 - `src/js/site.js` — client entry on every generated page: theme toggle, burger menu, collapsible TOC, Ctrl K search (Pagefind), creates `StackChan`s, boots the terminal on the home page, registers the service worker.
 - `src/js/config.js` — central config: prompt text, tuning constants, contact links, StackChan phrases, and the `COMMANDS` registry.
 - `src/js/terminal.js` — `Terminal` class: input handling, command dispatch, typewriter output, history. Bound to the ids in the hero markup (`#terminal`, `#output`, `#typer`, `#hidden-input`).
