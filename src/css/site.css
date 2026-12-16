@@ -60,6 +60,7 @@
   --code-bg: #121212;
   --danger: #e5736b;
   --black: #000;
+  --window-close-glyph: #fff;
   --sc-shell: #e8e6e3;
   --sc-neck: #bdb9b3;
   --sc-blush: #ff6f91;
@@ -252,20 +253,33 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-.window-dots {
-  display: flex;
-  gap: 0.35rem;
+/* With window buttons the title is centered, as on Linux Mint. */
+.window-bar:has(.window-controls) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
 }
 
-.window-dots i {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--border);
+.window-bar:has(.window-controls) .window-title {
+  grid-column: 2;
 }
 
-.window-dots i:first-child {
-  background: var(--accent);
+.window-controls {
+  justify-self: end;
+  width: 4.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25;
+}
+
+.window-controls circle {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.window-close {
+  stroke: var(--window-close-glyph);
+  stroke-width: 1.5;
 }
 
 .window-body {

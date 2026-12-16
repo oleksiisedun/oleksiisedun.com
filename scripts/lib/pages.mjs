@@ -78,15 +78,19 @@ const noteList = (notes) =>
         .join('\n')}\n</ul>`
     : `<p class="empty">${UI.emptyList}</p>`;
 
+/** Decorative Linux Mint (Mint-Y) window buttons: minimize, maximize, close. */
+const windowControls =
+  '<svg class="window-controls" viewBox="0 0 66 18" aria-hidden="true"><path d="M5 12.5h8M29.5 5.5h7v7h-7z"/><circle cx="57" cy="9" r="9"/><path class="window-close" d="m54 6 6 6m0-6-6 6"/></svg>';
+
 /**
  * Renders a terminal-style window frame.
  * @param {string} title - Text in the title bar.
  * @param {string} content - Inner HTML.
- * @param {string} [className] - Extra classes.
+ * @param {{ className?: string, controls?: boolean }} [options] - Extra classes; `controls` adds the window buttons.
  * @returns {string} HTML.
  */
-const windowFrame = (title, content, className = '') =>
-  `<div class="window ${className}"><div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${escapeHtml(title)}</span></div><div class="window-body">${content}</div></div>`;
+const windowFrame = (title, content, { className = '', controls = false } = {}) =>
+  `<div class="window ${className}"><div class="window-bar"><span class="window-title">${escapeHtml(title)}</span>${controls ? windowControls : ''}</div><div class="window-body">${content}</div></div>`;
 
 /**
  * Renders the breadcrumb trail; the last item is the current page and not a link.
@@ -143,7 +147,7 @@ export const homePage = (notes) => {
 <h1>${AUTHOR}</h1>
 <p>${UI.tagline}</p>
 </div>
-${windowFrame(UI.terminalTitle, terminalMarkup, 'hero-terminal')}
+${windowFrame(UI.terminalTitle, terminalMarkup, { className: 'hero-terminal', controls: true })}
 </section>
 <section class="section">
 <h2>${UI.categories}</h2>
@@ -271,7 +275,7 @@ ${
             `<h2><a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(bookmark.title)}</a></h2>
 <p class="meta">${time(bookmark.date)}${tagList(bookmark.tags)}</p>
 <div class="prose">${renderMarkdown(bookmark.body).html}</div>`,
-            'card-window',
+            { className: 'card-window' },
           );
         })
         .join('\n')
