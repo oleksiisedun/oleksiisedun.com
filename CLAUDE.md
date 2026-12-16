@@ -36,7 +36,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 - `src/js/terminal.js` — `Terminal` class: input handling, command dispatch, typewriter output, history. Bound to the ids in the hero markup (`#terminal`, `#output`, `#typer`, `#hidden-input`).
 - `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`, `notes`, `contact`) and static-file/unknown-command fallbacks.
 - `src/js/templates.js` — HTML snippet generators for command output; `src/js/html.js` — `escapeHtml`, shared with the build.
-- The robot is called StackChan in code but shown to visitors as «Бот» (greeting, aria-label) until a final name is chosen.
+- The robot is called StackChan in code but shown to visitors as «Сінапс» (greeting, aria-label).
 - `src/js/stackchan.js` / `stackchan-emotions.js` / `css/stackchan.css` — the SVG robot (DOM class + pure logic: faces, head pose, phrase picking).
 - `src/js/logo-effect.js` — logo hover: letters scramble (pure `shuffleLetters` + DOM wiring); the effect is text-only (a glitch on the text left clipping artifacts).
 - `src/js/pwa.js` — `registerServiceWorker()`.
