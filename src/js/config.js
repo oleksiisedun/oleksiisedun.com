@@ -28,7 +28,8 @@ export const CONTACT_LINKS = [
   { label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
 ];
 
-// Logo hover effect (dead.md: scramble every 50 ms, 8 times)
+// Logo hover effect (dead.md: scramble every 50 ms, 8 times), started once the pointer has rested on the logo
+export const LOGO_HOVER_DELAY_MS = 500;
 export const LOGO_SCRAMBLE_INTERVAL_MS = 50;
 export const LOGO_SCRAMBLE_ITERATIONS = 8;
 
