@@ -32,7 +32,12 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 };
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Бот">
-<rect class="sc-base" x="64" y="160" width="72" height="30" rx="8"/>
+<g class="sc-stand">
+<rect class="sc-neck" x="62" y="156" width="76" height="20" rx="6"/>
+<rect class="sc-base" x="44" y="173" width="112" height="9" rx="3"/>
+<rect class="sc-base" x="44" y="179" width="54" height="14" rx="4"/>
+<rect class="sc-base" x="102" y="179" width="54" height="14" rx="4"/>
+</g>
 <g class="sc-head">
 <rect class="sc-shell" x="20" y="30" width="160" height="136" rx="24"/>
 <rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>

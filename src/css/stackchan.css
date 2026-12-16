@@ -25,6 +25,10 @@
   overflow: visible;
 }
 
+.sc-neck {
+  fill: var(--sc-neck);
+}
+
 .sc-base {
   fill: var(--sc-base);
 }
