@@ -287,6 +287,10 @@ button:disabled {
   color: var(--text);
 }
 
+.window-control:active {
+  background: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
 .window-control svg {
   display: block;
   fill: none;
@@ -301,6 +305,10 @@ button:disabled {
 
 .window-control:hover circle {
   fill: color-mix(in srgb, var(--accent) 80%, white);
+}
+
+.window-control:active circle {
+  fill: color-mix(in srgb, var(--accent) 80%, black);
 }
 
 .window-close {
