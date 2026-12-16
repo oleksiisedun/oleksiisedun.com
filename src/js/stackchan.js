@@ -5,20 +5,41 @@ import {
   STACKCHAN_BUBBLE_MS,
   STACKCHAN_IDLE_SLEEP_MS,
   STACKCHAN_PHRASES,
+  STACKCHAN_TALK_SYLLABLE_MS,
+  STACKCHAN_TALK_SYLLABLES,
 } from './config.js';
-import { faceFor, headPose, pickPhrase } from './stackchan-emotions.js';
+import { EYE_RADIUS, EYES, faceFor, headPose, lidPoints, MOUTH, pickPhrase, SCREEN } from './stackchan-emotions.js';
+
+/**
+ * One eye: the round dot, the screen-colored cuts that shape each emotion, and the closed-eye bar.
+ * @param {(typeof EYES)[number]} eye
+ * @returns {string} SVG markup.
+ */
+const eyeMarkup = ({ side, cx, cy, inner }) => {
+  const r = EYE_RADIUS;
+  const left = cx - r - 0.4;
+  return `<g class="sc-eye sc-eye-${side}">
+<circle class="sc-ball" cx="${cx}" cy="${cy}" r="${r}"/>
+<g class="sc-cut sc-cut-happy">
+<circle cx="${cx}" cy="${cy}" r="${r / 1.5}"/>
+<rect x="${left}" y="${cy}" width="${r * 2 + 1.6}" height="${r + 0.8}"/>
+</g>
+<rect class="sc-cut sc-cut-sleepy" x="${left}" y="${cy - r - 0.4}" width="${r * 2 + 1.6}" height="${r + 1.2}"/>
+<polygon class="sc-cut sc-cut-angry" points="${lidPoints(cx, cy, inner)}"/>
+<polygon class="sc-cut sc-cut-sad" points="${lidPoints(cx, cy, -inner)}"/>
+<rect class="sc-eye-closed" x="${cx - r}" y="${cy - 0.8}" width="${r * 2}" height="1.6"/>
+</g>`;
+};
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Бот">
 <rect class="sc-base" x="64" y="160" width="72" height="30" rx="8"/>
 <g class="sc-head">
 <rect class="sc-shell" x="20" y="30" width="160" height="136" rx="24"/>
-<rect class="sc-screen" x="38" y="48" width="124" height="100" rx="14"/>
+<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
 <g class="sc-face">
-<g class="sc-eye sc-eye-l"><ellipse cx="74" cy="94" rx="10" ry="12"/></g>
-<g class="sc-eye sc-eye-r"><ellipse cx="126" cy="94" rx="10" ry="12"/></g>
-<line class="sc-brow sc-brow-l" x1="60" y1="70" x2="88" y2="70"/>
-<line class="sc-brow sc-brow-r" x1="112" y1="70" x2="140" y2="70"/>
-<path class="sc-mouth" d="M86 126 H114"/>
+${EYES.map(eyeMarkup).join('\n')}
+<path class="sc-blush" d="M44 98 l3 -7 M49 98 l3 -7 M54 98 l3 -7 M143 98 l3 -7 M148 98 l3 -7 M153 98 l3 -7"/>
+<rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
 </g>
 </svg>
@@ -53,8 +74,6 @@ export class StackChan {
     const part = (selector) => /** @type {SVGElement} */ (host.querySelector(selector));
     this.head = part('.sc-head');
     this.face = part('.sc-face');
-    this.eyes = [part('.sc-eye-l'), part('.sc-eye-r')];
-    this.brows = [part('.sc-brow-l'), part('.sc-brow-r')];
     this.mouth = part('.sc-mouth');
     this.bubble = /** @type {HTMLElement} */ (host.querySelector('.sc-bubble'));
 
@@ -64,21 +83,15 @@ export class StackChan {
   }
 
   /**
-   * Applies a face (eye openness, brows, mouth) for the named emotion.
+   * Applies a face (eye shape, blush) for the named emotion.
    * @param {string} name - One of the emotions in `FACES`.
    * @returns {void}
    */
   setEmotion(name) {
     const face = faceFor(name);
     this.emotion = name;
-    [face.eyeL, face.eyeR].forEach((open, index) => {
-      this.eyes[index].style.transform = `scaleY(${open})`;
-    });
-    [face.browL, face.browR].forEach((angle, index) => {
-      this.brows[index].style.opacity = angle === null ? '0' : '1';
-      this.brows[index].style.transform = `rotate(${angle ?? 0}deg)`;
-    });
-    this.mouth.setAttribute('d', face.mouth);
+    this.face.setAttribute('data-eye', face.eye);
+    this.face.toggleAttribute('data-blush', face.blush);
   }
 
   /**
@@ -92,10 +105,24 @@ export class StackChan {
     this.lastPhrase = text;
     this.bubble.textContent = text;
     this.bubble.hidden = false;
+    this.moveMouth();
     clearTimeout(this.timers.bubble);
     this.timers.bubble = window.setTimeout(() => {
       this.bubble.hidden = true;
     }, ms);
+  }
+
+  /**
+   * Flaps the mouth a few times, as the library does while speaking.
+   * @returns {void}
+   */
+  moveMouth() {
+    if (this.reduced) return;
+    this.mouth.getAnimations().forEach((animation) => animation.cancel());
+    this.mouth.animate([{ transform: 'none' }, { transform: 'scale(0.75, 7)' }, { transform: 'none' }], {
+      duration: STACKCHAN_TALK_SYLLABLE_MS,
+      iterations: STACKCHAN_TALK_SYLLABLES,
+    });
   }
 
   /**
@@ -149,8 +176,8 @@ export class StackChan {
       STACKCHAN_BLINK_MIN_INTERVAL + Math.random() * (STACKCHAN_BLINK_MAX_INTERVAL - STACKCHAN_BLINK_MIN_INTERVAL);
     this.timers.blink = window.setTimeout(() => {
       if (!this.asleep) {
-        this.eyes.forEach((eye) => (eye.style.transform = 'scaleY(0.08)'));
-        setTimeout(() => this.setEmotion(this.emotion), STACKCHAN_BLINK_DURATION);
+        this.face.toggleAttribute('data-blink', true);
+        setTimeout(() => this.face.removeAttribute('data-blink'), STACKCHAN_BLINK_DURATION);
       }
       this.scheduleBlink();
     }, wait);

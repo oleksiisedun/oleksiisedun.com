@@ -41,6 +41,8 @@ export const STACKCHAN_BLINK_MIN_INTERVAL = 2500;
 export const STACKCHAN_BLINK_MAX_INTERVAL = 5500;
 export const STACKCHAN_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
 export const STACKCHAN_BUBBLE_MS = 3500;
+export const STACKCHAN_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
+export const STACKCHAN_TALK_SYLLABLES = 4;
 export const STACKCHAN_GREETING = 'Привіт! Я Бот.';
 export const STACKCHAN_PHRASES = [
   'Хочеш щось почитати?',

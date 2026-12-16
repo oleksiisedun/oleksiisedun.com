@@ -46,28 +46,66 @@
 }
 
 .sc-face {
+  transform-box: view-box;
+  transform-origin: 100px 92px; /* screen center */
   transition: transform 0.15s ease-out;
 }
 
-.sc-eye,
-.sc-brow {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform 0.12s ease-out,
-    opacity 0.2s;
+/* The canonical dots and line are too thin to read on the header robot, so its face is enlarged. */
+.stackchan-mini .sc-face {
+  scale: 1.7;
 }
 
-.sc-eye ellipse {
+.sc-ball,
+.sc-eye-closed,
+.sc-mouth {
   fill: var(--accent);
 }
 
-.sc-brow,
-.sc-mouth {
+/* Each emotion cuts its own part out of the round eye with the screen color. */
+.sc-cut {
+  display: none;
+  fill: var(--black);
+}
+
+[data-eye='happy'] .sc-cut-happy,
+[data-eye='sleepy'] .sc-cut-sleepy,
+[data-eye='angry'] .sc-cut-angry,
+[data-eye='sad'] .sc-cut-sad {
+  display: inline;
+}
+
+.sc-eye-closed,
+[data-blink] .sc-ball,
+[data-blink] .sc-cut {
+  display: none;
+}
+
+[data-blink] .sc-eye-closed {
+  display: inline;
+}
+
+.sc-blush {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 5;
+  stroke: var(--sc-blush);
+  stroke-width: 2.5;
   stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+[data-blush] .sc-blush {
+  opacity: 1;
+}
+
+/* At the header size the enlarged cheeks would fall off the screen. */
+.stackchan-mini .sc-blush {
+  display: none;
+}
+
+.sc-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .sc-bubble {
@@ -100,8 +138,7 @@
 
   .sc-head,
   .sc-face,
-  .sc-eye,
-  .sc-brow {
+  .sc-blush {
     transition: none;
   }
 }

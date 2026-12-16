@@ -1,27 +1,50 @@
-// Pure StackChan logic (no DOM): facial parameters per emotion, head pose from pointer offset, phrase picking.
-// The emotion set mirrors m5stack-avatar: neutral, happy, angry, sad, doubt, sleepy.
+// Pure StackChan logic (no DOM): face per emotion, face geometry, head pose from pointer offset, phrase picking.
+// The emotion set and the face itself mirror m5stack-avatar (MIT, https://github.com/stack-chan/m5stack-avatar).
 
 import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_PAN_Y, STACKCHAN_MAX_TILT_DEG } from './config.js';
 
+/** @typedef {'round'|'happy'|'sleepy'|'angry'|'sad'} EyeShape */
+
 /**
  * @typedef {object} Face
- * @property {number} eyeL - Left eye openness, 0 (closed) to 1 (wide open).
- * @property {number} eyeR - Right eye openness.
- * @property {number|null} browL - Left eyebrow rotation in degrees, or null to hide the brows.
- * @property {number|null} browR - Right eyebrow rotation in degrees.
- * @property {string} mouth - SVG path data for the mouth (200x200 viewBox).
+ * @property {EyeShape} eye - Which part of the round eye is cut away.
+ * @property {boolean} blush - Whether the cheeks are blushing.
  */
 
 /** @typedef {'neutral'|'happy'|'angry'|'sad'|'doubt'|'sleepy'} Emotion */
 
 /** @type {Record<Emotion, Face>} */
 export const FACES = {
-  neutral: { eyeL: 1, eyeR: 1, browL: null, browR: null, mouth: 'M86 126 H114' },
-  happy: { eyeL: 0.45, eyeR: 0.45, browL: null, browR: null, mouth: 'M82 120 Q100 142 118 120' },
-  angry: { eyeL: 0.8, eyeR: 0.8, browL: 20, browR: -20, mouth: 'M86 128 H114' },
-  sad: { eyeL: 0.8, eyeR: 0.8, browL: -18, browR: 18, mouth: 'M84 130 Q100 116 116 130' },
-  doubt: { eyeL: 0.55, eyeR: 1, browL: -8, browR: 10, mouth: 'M84 128 L116 120' },
-  sleepy: { eyeL: 0.12, eyeR: 0.12, browL: null, browR: null, mouth: 'M92 126 Q100 130 108 126' },
+  neutral: { eye: 'round', blush: false },
+  happy: { eye: 'happy', blush: true },
+  angry: { eye: 'angry', blush: false },
+  sad: { eye: 'sad', blush: false },
+  doubt: { eye: 'round', blush: false },
+  sleepy: { eye: 'sleepy', blush: false },
+};
+
+// The library draws on a 320x240 screen (Face.cpp, Eye.cpp, Mouth.cpp). Here that screen is the 128x96
+// rectangle at (36, 44) of the 200x200 viewBox, so every value is `origin + pixels * 0.4`.
+export const SCREEN = { x: 36, y: 44, width: 128, height: 96 };
+export const EYE_RADIUS = 3.2;
+/** Screen-left and screen-right eye centers; `inner` is the direction toward the nose. */
+export const EYES = [
+  { side: 'l', cx: 72, cy: 81.2, inner: 1 },
+  { side: 'r', cx: 128, cy: 82.4, inner: -1 },
+];
+/** The closed mouth is wide and thin; talking makes it narrower and taller. */
+export const MOUTH = { cx: 101.2, cy: 103.2, width: 36, height: 1.6 };
+
+/**
+ * The background-colored triangle that slants the top of an angry (inner corner) or sad (outer corner) eye.
+ * @param {number} cx - Eye center X.
+ * @param {number} cy - Eye center Y.
+ * @param {number} corner - 1 to cut the right-hand corner, -1 the left-hand one.
+ * @returns {string} SVG polygon points; slightly oversized so no antialiased rim of the eye shows.
+ */
+export const lidPoints = (cx, cy, corner) => {
+  const reach = EYE_RADIUS + 0.4;
+  return `${cx - reach},${cy - reach} ${cx + reach},${cy - reach} ${cx + corner * reach},${cy}`;
 };
 
 /**

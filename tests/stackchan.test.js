@@ -1,14 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_TILT_DEG } from '../src/js/config.js';
-import { FACES, faceFor, headPose, pickPhrase } from '../src/js/stackchan-emotions.js';
+import { EYE_RADIUS, FACES, faceFor, headPose, lidPoints, pickPhrase } from '../src/js/stackchan-emotions.js';
 
 describe('faceFor', () => {
-  it('defines the six m5stack-avatar emotions with valid parameters', () => {
+  it('defines the six m5stack-avatar emotions with valid eye shapes', () => {
     assert.deepEqual(Object.keys(FACES).sort(), ['angry', 'doubt', 'happy', 'neutral', 'sad', 'sleepy']);
     for (const face of Object.values(FACES)) {
-      assert.ok(face.eyeL >= 0 && face.eyeL <= 1 && face.eyeR >= 0 && face.eyeR <= 1);
-      assert.match(face.mouth, /^M/);
+      assert.ok(['round', 'happy', 'sleepy', 'angry', 'sad'].includes(face.eye));
     }
   });
 
@@ -16,9 +15,20 @@ describe('faceFor', () => {
     assert.equal(faceFor('bored'), FACES.neutral);
   });
 
-  it('mirrors the eyebrows for angry vs sad', () => {
-    assert.equal(FACES.angry.browL, -FACES.angry.browR);
-    assert.equal(Math.sign(FACES.angry.browL), -Math.sign(FACES.sad.browL));
+  it('blushes only when happy', () => {
+    const blushing = Object.entries(FACES).filter(([, face]) => face.blush);
+    assert.deepEqual(
+      blushing.map(([name]) => name),
+      ['happy'],
+    );
+  });
+});
+
+describe('lidPoints', () => {
+  it('slants the top of the eye down to the chosen corner', () => {
+    const [left, right] = [-1, 1].map((corner) => Number(lidPoints(100, 80, corner).split(' ')[2].split(',')[0]));
+    assert.ok(left < 100 - EYE_RADIUS);
+    assert.ok(right > 100 + EYE_RADIUS);
   });
 });
 
