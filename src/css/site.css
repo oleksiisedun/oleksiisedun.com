@@ -281,9 +281,10 @@ button:disabled {
   cursor: pointer;
 }
 
+/* As in Mint-Y: a grey disc appears behind the glyph; the close button's accent disc gets lighter. */
 .window-control:hover {
+  background: color-mix(in srgb, var(--text) 22%, transparent);
   color: var(--text);
-  filter: brightness(1.15);
 }
 
 .window-control svg {
@@ -296,6 +297,10 @@ button:disabled {
 .window-control circle {
   fill: var(--accent);
   stroke: none;
+}
+
+.window-control:hover circle {
+  fill: color-mix(in srgb, var(--accent) 80%, white);
 }
 
 .window-close {
