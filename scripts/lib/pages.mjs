@@ -78,9 +78,18 @@ const noteList = (notes) =>
         .join('\n')}\n</ul>`
     : `<p class="empty">${UI.emptyList}</p>`;
 
-/** Decorative Linux Mint (Mint-Y) window buttons: minimize, maximize, close. */
-const windowControls =
-  '<svg class="window-controls" viewBox="0 0 66 18" aria-hidden="true"><path d="M5 12.5h8M29.5 5.5h7v7h-7z"/><circle cx="57" cy="9" r="9"/><path class="window-close" d="m54 6 6 6m0-6-6 6"/></svg>';
+/**
+ * Renders one window button.
+ * @param {string} action - Value of `data-window-action`.
+ * @param {string} label - Accessible name.
+ * @param {string} glyph - SVG shapes on an 18x18 canvas.
+ * @returns {string} HTML.
+ */
+const windowControl = (action, label, glyph) =>
+  `<button type="button" class="window-control" data-window-action="${action}" aria-label="${label}"><svg viewBox="0 0 18 18" aria-hidden="true">${glyph}</svg></button>`;
+
+/** Linux Mint (Mint-Y) window buttons; they move nothing, the robot comments on clicks (`js/site.js`). */
+const windowControls = `<span class="window-controls">${windowControl('minimize', UI.windowMinimize, '<path d="M5 12.5h8"/>')}${windowControl('maximize', UI.windowMaximize, '<path d="M5.5 5.5h7v7h-7z"/>')}${windowControl('close', UI.windowClose, '<circle cx="9" cy="9" r="9"/><path class="window-close" d="m6 6 6 6m0-6-6 6"/>')}</span>`;
 
 /**
  * Renders a terminal-style window frame.

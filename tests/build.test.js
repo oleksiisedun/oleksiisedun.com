@@ -138,6 +138,10 @@ test('build writes notes.json for the terminal and puts the terminal and StackCh
   assert.match(home, /id="terminal"/);
   assert.match(home, /data-stackchan data-greet/);
   assert.match(home, /css\/terminal\.css/);
+  for (const action of ['minimize', 'maximize', 'close']) {
+    assert.match(home, new RegExp(`data-window-action="${action}" aria-label="`));
+  }
+  assert.doesNotMatch(readFileSync(join(outDir, 'bookmarks/index.html'), 'utf8'), /data-window-action/);
   const note = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
   assert.match(note, /stackchan-mini/);
   assert.doesNotMatch(note, /id="terminal"/);

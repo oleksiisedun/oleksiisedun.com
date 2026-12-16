@@ -51,6 +51,26 @@ export const STACKCHAN_PHRASES = [
   'Я просто стежу за курсором.',
 ];
 
+// What the robot answers to the terminal window buttons (the window itself never moves or closes).
+export const STACKCHAN_WINDOW_REACTIONS = {
+  minimize: {
+    emotion: 'doubt',
+    phrases: ['Згорнути? Він і так маленький.', 'Тоді я нічого не побачу.', 'Ні, хай буде на виду.'],
+  },
+  maximize: {
+    emotion: 'happy',
+    phrases: ['Це вже максимум, далі нікуди.', 'Більшим він не стане, я пробував.', 'Весь екран мій!'],
+  },
+  close: {
+    emotion: 'sad',
+    phrases: [
+      'Не закривай! Спробуй краще help.',
+      'Ой, не треба, тут ще стільки команд.',
+      'Термінал не закривається. Я перевіряв.',
+    ],
+  },
+};
+
 // Terminal timing
 export const SCROLL_REFLOW_DELAY = 50; // ms, allow DOM reflow before scrolling
 export const MOBILE_KEYBOARD_DELAY = 300; // ms, wait for mobile keyboard animation

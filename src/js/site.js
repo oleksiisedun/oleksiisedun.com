@@ -1,9 +1,10 @@
 // Client behavior for the generated pages: theme toggle, mobile menu, collapsible table of contents, search,
 // the StackChan avatar and (on the home page) the terminal.
 
-import { STACKCHAN_GREETING } from './config.js';
+import { STACKCHAN_GREETING, STACKCHAN_WINDOW_REACTIONS } from './config.js';
 import { initLogoEffect } from './logo-effect.js';
 import { registerServiceWorker } from './pwa.js';
+import { pickPhrase } from './stackchan-emotions.js';
 import { StackChan } from './stackchan.js';
 
 const MOBILE_QUERY = '(max-width: 56rem)';
@@ -144,13 +145,31 @@ const initSearch = () => {
 };
 
 /**
+ * Lets the robot comment on clicks on the terminal window buttons.
+ * @param {StackChan} robot
+ * @returns {void}
+ */
+const initWindowControls = (robot) => {
+  document.querySelectorAll('[data-window-action]').forEach((button) => {
+    const action = /** @type {keyof typeof STACKCHAN_WINDOW_REACTIONS} */ (button.getAttribute('data-window-action'));
+    button.addEventListener('click', () => {
+      const { emotion, phrases } = STACKCHAN_WINDOW_REACTIONS[action];
+      robot.react(emotion, pickPhrase(phrases, robot.lastPhrase));
+    });
+  });
+};
+
+/**
  * Creates the StackChan robots, greets from the hero one, and boots the terminal if the page has one.
  * @returns {void}
  */
 const initAvatarAndTerminal = () => {
   document.querySelectorAll('[data-stackchan]').forEach((host) => {
     const robot = new StackChan(/** @type {HTMLElement} */ (host));
-    if (host.hasAttribute('data-greet')) robot.say(STACKCHAN_GREETING);
+    if (host.hasAttribute('data-greet')) {
+      robot.say(STACKCHAN_GREETING);
+      initWindowControls(robot);
+    }
   });
   if (document.getElementById('terminal')) {
     import('./terminal.js').then(({ Terminal }) => new Terminal());

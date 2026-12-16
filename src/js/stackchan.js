@@ -68,6 +68,7 @@ export class StackChan {
     this.locked = host.hasAttribute('data-mood-locked');
     this.restingEmotion = host.dataset.mood ?? 'neutral';
     this.asleep = false;
+    this.reacting = false;
     this.lastPhrase = null;
     this.timers = { blink: 0, idle: 0, bubble: 0 };
 
@@ -114,7 +115,26 @@ export class StackChan {
     clearTimeout(this.timers.bubble);
     this.timers.bubble = window.setTimeout(() => {
       this.bubble.hidden = true;
+      if (this.reacting) {
+        this.reacting = false;
+        if (!this.asleep) this.setEmotion(this.restingEmotion);
+      }
     }, ms);
+  }
+
+  /**
+   * Answers a visitor's action: shows the emotion for as long as the phrase is on screen.
+   * @param {string} emotion - One of the emotions in `FACES`.
+   * @param {string} text
+   * @returns {void}
+   */
+  react(emotion, text) {
+    if (this.asleep) this.wake();
+    if (!this.locked) {
+      this.reacting = true;
+      this.setEmotion(emotion);
+    }
+    this.say(text);
   }
 
   /**

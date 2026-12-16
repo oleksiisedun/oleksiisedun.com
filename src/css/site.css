@@ -265,14 +265,35 @@ button:disabled {
 
 .window-controls {
   justify-self: end;
-  width: 4.125rem;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.window-control {
+  display: block;
+  width: 1.125rem;
   height: 1.125rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+.window-control:hover {
+  color: var(--text);
+  filter: brightness(1.15);
+}
+
+.window-control svg {
+  display: block;
   fill: none;
   stroke: currentcolor;
   stroke-width: 1.25;
 }
 
-.window-controls circle {
+.window-control circle {
   fill: var(--accent);
   stroke: none;
 }

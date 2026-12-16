@@ -272,9 +272,9 @@ export class Terminal {
       }
     });
 
-    // Clicking inside the terminal window focuses the input, unless the click was on a link or ended a text selection.
+    // Clicking inside the terminal window focuses the input, unless the click was on a link or button, or ended a text selection.
     this.windowElement.addEventListener('click', (e) => {
-      if (/** @type {Element} */ (e.target).closest('a') || window.getSelection()?.toString()) return;
+      if (/** @type {Element} */ (e.target).closest('a, button') || window.getSelection()?.toString()) return;
       this.hiddenInput.focus({ preventScroll: true });
     });
   }
