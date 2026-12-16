@@ -33,7 +33,7 @@ export const UI = {
   discuss: 'Обговорити в Threads',
   emptyList: 'Тут поки порожньо.',
   notesCount: ['нотатка', 'нотатки', 'нотаток'],
-  terminalTitle: 'terminal',
+  terminalTitle: 'Terminal',
   terminalHint: "Type 'help' to see available commands.",
   terminalInput: 'Terminal input',
   windowMinimize: 'Згорнути',
