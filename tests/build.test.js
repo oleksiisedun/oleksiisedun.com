@@ -14,7 +14,7 @@ test('build turns a note into an HTML page with Open Graph tags', () => {
   assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 2, bookmarks: 1 });
 
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.match(html, /<title>Перша нотатка · Oleksii Sedun<\/title>/);
+  assert.match(html, /<title>Перша нотатка · oleksiisedun<\/title>/);
   assert.match(html, /<meta property="og:url" content="https:\/\/oleksiisedun\.com\/notes\/ai\/first-note\/">/);
   assert.match(html, /<strong>жирним<\/strong>/);
   assert.match(html, /<h2 id="розділ">Розділ<\/h2>/);

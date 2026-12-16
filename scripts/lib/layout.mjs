@@ -2,7 +2,7 @@
 
 import { CONTACT_LINKS } from '../../src/js/config.js';
 import { escapeHtml } from './render.mjs';
-import { AUTHOR, SITE_URL, UI } from './strings.mjs';
+import { AUTHOR, SITE_URL, TITLE_NAME, UI } from './strings.mjs';
 
 /**
  * Wraps path data in the shared 24x24 icon `<svg>`.
@@ -95,7 +95,7 @@ export const renderPage = ({
   terminal = false,
   body,
 }) => {
-  const fullTitle = path === '/' ? AUTHOR : `${title} · ${AUTHOR}`;
+  const fullTitle = path === '/' ? TITLE_NAME : `${title} · ${TITLE_NAME}`;
   const url = `${SITE_URL}${path}`;
   return `<!DOCTYPE html>
 <html lang="${UI.lang}" data-theme="dark">

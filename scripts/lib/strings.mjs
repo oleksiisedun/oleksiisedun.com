@@ -4,6 +4,8 @@
 export const SITE_URL = 'https://oleksiisedun.com';
 
 export const AUTHOR = 'Oleksii Sedun';
+// Browser tab title of the home page and the suffix of every other page's title.
+export const TITLE_NAME = 'oleksiisedun';
 
 /** Display names for note categories; an unknown category falls back to its slug. */
 export const CATEGORY_NAMES = /** @type {Record<string, string>} */ ({
