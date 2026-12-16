@@ -41,7 +41,7 @@
   /* The accent is a single token: change it here and every derived color follows. */
   --accent: #ff7a1a;
   --on-accent: #111;
-  --backdrop: rgb(0 0 0 / 0.85);
+  --backdrop: rgb(0 0 0 / 0.75);
 
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --radius: 0.5rem;
