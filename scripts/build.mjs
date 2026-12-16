@@ -9,6 +9,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from './lib/content.mjs';
+import { iconUrls, versionIconLinks } from './lib/icon-versions.mjs';
 import { writeServiceWorker } from './lib/service-worker.mjs';
 import {
   bookmarksPage,
@@ -24,16 +25,17 @@ import { categoryName } from './lib/strings.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /**
- * Writes a file under the output directory, creating parent directories.
+ * Writes a file under the output directory, creating parent directories and versioning its icon links.
  * @param {string} outDir
- * @param {string} sitePath - Site path ending in `/`, written as `<path>/index.html`.
- * @param {string} html
+ * @param {string} file - Path relative to `outDir`.
+ * @param {string} text
+ * @param {Record<string, string>} icons - From `iconUrls`.
  * @returns {void}
  */
-const writePage = (outDir, sitePath, html) => {
-  const file = join(outDir, sitePath, 'index.html');
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, html);
+const writeFile = (outDir, file, text, icons) => {
+  const target = join(outDir, file);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, versionIconLinks(text, icons));
 };
 
 /**
@@ -58,9 +60,18 @@ export const build = ({ contentDir, outDir, staticDir }) => {
 
   rmSync(outDir, { recursive: true, force: true });
   if (staticDir) cpSync(staticDir, outDir, { recursive: true });
+  const icons = iconUrls(outDir);
+  const manifest = join(outDir, 'manifest.json');
+  if (existsSync(manifest)) writeFile(outDir, 'manifest.json', readFileSync(manifest, 'utf8'), icons);
+  /**
+   * @param {string} sitePath - Site path ending in `/`, written as `<path>/index.html`.
+   * @param {string} html
+   * @returns {void}
+   */
+  const writePage = (sitePath, html) => writeFile(outDir, join(sitePath, 'index.html'), html, icons);
 
   for (const note of notes) {
-    writePage(outDir, note.path, notePage(note, notes, ledger[`${note.category}/${note.slug}`]?.url ?? null));
+    writePage(note.path, notePage(note, notes, ledger[`${note.category}/${note.slug}`]?.url ?? null));
     // Images (and any other non-Markdown file) live next to the note.
     for (const item of readdirSync(note.dir, { withFileTypes: true })) {
       if (item.isFile() && !item.name.endsWith('.md')) {
@@ -68,11 +79,11 @@ export const build = ({ contentDir, outDir, staticDir }) => {
       }
     }
   }
-  writePage(outDir, '/', homePage(notes));
-  writePage(outDir, '/notes/', notesIndexPage(notes));
-  for (const category of groupByCategory(notes)) writePage(outDir, `/notes/${category.slug}/`, categoryPage(category));
-  writePage(outDir, '/bookmarks/', bookmarksPage(bookmarks));
-  writeFileSync(join(outDir, '404.html'), notFoundPage());
+  writePage('/', homePage(notes));
+  writePage('/notes/', notesIndexPage(notes));
+  for (const category of groupByCategory(notes)) writePage(`/notes/${category.slug}/`, categoryPage(category));
+  writePage('/bookmarks/', bookmarksPage(bookmarks));
+  writeFile(outDir, '404.html', notFoundPage(), icons);
   // Read by the terminal's `notes` command.
   const summaries = notes.map(({ title, path, date, category }) => ({
     title,

@@ -9,6 +9,7 @@ import {
   listShellFiles,
   writeServiceWorker,
 } from '../scripts/lib/service-worker.mjs';
+import { iconUrls, versionIconLinks } from '../scripts/lib/icon-versions.mjs';
 
 const TEMPLATE = readFileSync(new URL('../src/sw.js', import.meta.url), 'utf8');
 
@@ -61,4 +62,23 @@ test('writeServiceWorker rewrites sw.js in the site directory', () => {
   const sw = readFileSync(join(dir, 'sw.js'), 'utf8');
   assert.match(sw, new RegExp(`const CACHE_NAME = '${cacheName}';`));
   assert.match(sw, /'\/js\/deep\/x\.js'/);
+});
+
+test('icons are precached under content-versioned URLs', () => {
+  const dir = makeSite();
+  mkdirSync(join(dir, 'icons'));
+  writeFileSync(join(dir, 'icons/icon.svg'), '<svg/>');
+  const before = iconUrls(dir)['/icons/icon.svg'];
+  assert.match(before, /^\/icons\/icon\.svg\?v=[0-9a-f]{8}$/);
+  assert.ok(writeServiceWorker(dir).assets.includes(before));
+  writeFileSync(join(dir, 'icons/icon.svg'), '<svg></svg>');
+  assert.notEqual(iconUrls(dir)['/icons/icon.svg'], before);
+});
+
+test('versionIconLinks rewrites quoted icon paths only', () => {
+  const urls = { '/icons/a.png': '/icons/a.png?v=1' };
+  assert.equal(
+    versionIconLinks('<link href="/icons/a.png"> see /icons/a.png', urls),
+    '<link href="/icons/a.png?v=1"> see /icons/a.png',
+  );
 });

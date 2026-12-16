@@ -29,7 +29,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 ## Architecture
 
 - `content/notes/<category>/<slug>.md`, `content/bookmarks/<slug>.md` — the content (frontmatter: `title`, `date`, `tags`, `description`, `draft`, `url` for bookmarks, `threads`).
-- `scripts/build.mjs` — the build entry; `scripts/lib/content.mjs` (load + validate), `render.mjs` (markdown-it, heading ids, highlight.js), `layout.mjs` (head/header/footer), `pages.mjs` (page bodies), `strings.mjs` (all UI text, category names), `service-worker.mjs` (precache list + hashed cache name).
+- `scripts/build.mjs` — the build entry; `scripts/lib/content.mjs` (load + validate), `render.mjs` (markdown-it, heading ids, highlight.js), `layout.mjs` (head/header/footer), `pages.mjs` (page bodies), `strings.mjs` (all UI text, category names), `service-worker.mjs` (precache list + hashed cache name), `icon-versions.mjs` (cache-busted icon links).
 - `scripts/threads-*.mjs`, `scripts/lib/threads-*.mjs` — Threads publishing: `threads-blocks` (Markdown → plain text blocks), `threads-split` (500-char posts, numbering, link), `threads-api` (Graph API client + token refresh), `threads-ledger` (`content/threads.json`), `threads-publish` (chain publishing with resume). Workflows: `threads.yml` (after each deploy), `threads-token.yml` (weekly refresh). Setup: [docs/threads-setup.md](docs/threads-setup.md).
 - `src/js/site.js` — client entry on every generated page: theme toggle, burger menu, collapsible TOC, Ctrl K search (Pagefind), creates `StackChan`s, boots the terminal on the home page, registers the service worker.
 - `src/js/config.js` — central config: prompt text, tuning constants, contact links, StackChan phrases, and the `COMMANDS` registry.
@@ -59,6 +59,6 @@ Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (
 
 ## Gotchas
 
-- Service worker: nothing to bump by hand — the build injects the shell file list and a content-hashed `CACHE_NAME` into `dist/sw.js`. Anything that should work offline must live under `src/css|js|fonts|icons|commands` (or be `manifest.json`); generated pages are cached at runtime.
+- Service worker: nothing to bump by hand — the build injects the shell file list and a content-hashed `CACHE_NAME` into `dist/sw.js`. Icon links in the generated HTML and `manifest.json` get a `?v=<content hash>` (`scripts/lib/icon-versions.mjs`), so link icons as quoted `/icons/…` paths. Anything that should work offline must live under `src/css|js|fonts|icons|commands` (or be `manifest.json`); generated pages are cached at runtime.
 - The terminal's static content lives in `src/commands/*.txt`, which the build copies as-is; `notes.json` is generated and read by the `notes` command.
 - Colors: raw hex only in the `:root` token blocks of `site.css`; the accent is the single `--accent` token.

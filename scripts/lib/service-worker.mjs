@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { iconUrls } from './icon-versions.mjs';
 
 /** Directories (relative to the site root) whose files form the offline shell. */
 const SHELL_DIRS = ['css', 'js', 'fonts', 'icons', 'commands'];
@@ -79,8 +80,11 @@ export const injectIntoServiceWorker = (source, cacheName, assets) => {
  * @returns {{ cacheName: string, assets: string[] }} What was injected.
  */
 export const writeServiceWorker = (siteDir) => {
-  const assets = listShellFiles(siteDir);
-  const cacheName = cacheNameFor(siteDir, assets);
+  const files = listShellFiles(siteDir);
+  const cacheName = cacheNameFor(siteDir, files);
+  // Precache icons under the URLs the pages actually request.
+  const icons = iconUrls(siteDir);
+  const assets = files.map((path) => icons[path] ?? path);
   const file = join(siteDir, 'sw.js');
   writeFileSync(file, injectIntoServiceWorker(readFileSync(file, 'utf8'), cacheName, assets));
   return { cacheName, assets };
