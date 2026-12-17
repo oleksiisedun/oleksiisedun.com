@@ -337,6 +337,14 @@ button:disabled {
   text-decoration: none;
 }
 
+.cards > li {
+  display: flex;
+}
+
+.cards > li > .card {
+  flex: 1;
+}
+
 .card:hover {
   border-color: var(--accent);
   color: var(--text);
