@@ -1,6 +1,6 @@
 # 0001. Service worker is a classic script with a hardcoded analytics host
 
-Status: accepted
+Status: superseded — the PWA and its service worker were removed ([ADR 0007](0007-no-pwa.md)).
 
 ## Context
 

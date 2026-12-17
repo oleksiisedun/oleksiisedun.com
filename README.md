@@ -10,7 +10,6 @@ Live at [oleksiisedun.com](https://oleksiisedun.com).
 - Terminal in the hero: `help`, `notes`, `skills`, `contact`, `analytics`, `trackers`, `clear`
 - Bot (the code calls it StackChan, after the open-source robot; visitors know it as "Синапс"): an SVG robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
 - Site analytics proxied through a Cloudflare Worker
-- Installable PWA: pages are network-first, the shell works offline; analytics always fetches live
 - Logo hover effect from dead.md: the letters scramble and settle back
 
 ## Tech
@@ -19,27 +18,24 @@ Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts
 
 ## Architecture
 
-`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons, manifest, service worker template) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, generates `sw.js` with a content-hashed cache name, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
+`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
 
 ```mermaid
 graph TD
   Content[("content/\nnotes and bookmarks\n(Markdown)")] --> Build["scripts/build.mjs"]
-  Src[("src/\ncss, js, fonts,\nicons, sw.js template")] --> Build
-  Build --> Dist[("dist/\nHTML pages, notes.json,\ngenerated sw.js")]
+  Src[("src/\ncss, js, fonts,\nicons")] --> Build
+  Build --> Dist[("dist/\nHTML pages, notes.json")]
   Build --> Pagefind["Pagefind\nsearch index"]
   Pagefind --> Dist
 
   Site["site.js\n(theme, menu, search)"] --> StackChan["stackchan.js\n(SVG robot)"]
   Site --> Terminal["terminal.js\n(home page only)"]
-  Site --> PWA["pwa.js\n(registerServiceWorker)"]
 
   Site --> Logo["logo-effect.js\n(logo hover scramble)"]
   Terminal -->|static commands| StaticFiles[("commands/*.txt")]
   Terminal -->|dynamic commands| Handlers["handlers.js"]
   Handlers -->|analytics| Worker["worker/worker.js\n(Cloudflare Worker)"]
   Worker -->|proxies| CFAnalytics[("Cloudflare\nAnalytics GraphQL")]
-
-  PWA -->|registers| SW["sw.js\n(pages network-first,\nassets cached,\nAPI network-only)"]
 ```
 
 ## Writing content
@@ -66,7 +62,7 @@ npm run build   # content/ + src/ -> dist/ (also the search index)
 npm run check   # aggregate of everything below (seconds, no network)
 ```
 
-Individual checks: `npm run lint` (ESLint), `lint:css` (Stylelint), `typecheck` (`tsc` over the JSDoc types), `format:check` (Prettier), `check:sw` (analytics host in the service worker template matches `config.js`), `test` (Node's built-in runner). Details in [CLAUDE.md](CLAUDE.md#commands).
+Individual checks: `npm run lint` (ESLint), `lint:css` (Stylelint), `typecheck` (`tsc` over the JSDoc types), `format:check` (Prettier), `test` (Node's built-in runner). Details in [CLAUDE.md](CLAUDE.md#commands).
 
 ## Usage
 

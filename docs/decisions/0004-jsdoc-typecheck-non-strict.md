@@ -14,7 +14,7 @@ already exist, but nothing verified them. Full `strict` mode reported about 40 i
 types, import paths and property access. Null-safety is not enforced, and DOM lookups need a
 `/** @type {HTMLInputElement} */` cast where the element type matters.
 
-Node scripts (`scripts/`, `eslint.config.js`), `sw.js` and `worker/` are excluded: they target other runtimes and are
+Node scripts (`scripts/`, `eslint.config.js`) and `worker/` are excluded: they target other runtimes and are
 covered by ESLint.
 
 ## Consequences
