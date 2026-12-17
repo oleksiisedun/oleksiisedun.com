@@ -41,7 +41,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 - `src/css/site.css` (tokens, shared primitives, page layouts), `terminal.css` (home only), `stackchan.css`.
 - `src/commands/*.txt` — static text content for simple commands (`help`, `skills`).
 - `worker/worker.js` — separate Cloudflare Worker (deployed independently) that proxies Cloudflare Analytics GraphQL API for the `analytics` command.
-- `src/icons/` — `icon.svg` is the source icon (favicon); PNGs are rasterized from it ([ADR 0003](docs/decisions/0003-icons-rasterized-without-permanent-sharp.md)).
+- `src/icons/` — `icon.svg` is the source icon (favicon): a hand-drawn front view of the 3D robot in the same grid units, so redraw it when the model's proportions change (`tests/icons.test.js` guards the screen size); PNGs are rasterized from it ([ADR 0003](docs/decisions/0003-icons-rasterized-without-permanent-sharp.md)).
 
 ## Adding a new terminal command
 
