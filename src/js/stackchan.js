@@ -43,15 +43,15 @@ const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Син
 <rect class="sc-shell" x="28" y="22" width="144" height="140" rx="20"/>
 <rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
 <rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
-<polygon class="sc-glare" points="48,44 92,44 56,120 48,120"/>
-<circle class="sc-lens" cx="100" cy="141" r="3.6"/>
-<circle class="sc-sensor" cx="84" cy="141" r="0.9"/>
-<circle class="sc-sensor" cx="114" cy="141" r="0.9"/>
-<circle class="sc-sensor" cx="120" cy="141" r="0.9"/>
-<circle class="sc-led" cx="44" cy="26" r="1.8"/>
+<polygon class="sc-glare" points="52,59 94,59 60,129 52,129"/>
+<circle class="sc-lens" cx="100" cy="146" r="3.4"/>
+<circle class="sc-sensor" cx="69" cy="146" r="0.9"/>
+<circle class="sc-sensor" cx="115" cy="146" r="0.9"/>
+<circle class="sc-sensor" cx="121" cy="146" r="0.9"/>
+<circle class="sc-sensor" cx="134" cy="146" r="0.9"/>
 <g class="sc-face">
 ${EYES.map(eyeMarkup).join('\n')}
-<path class="sc-blush" d="M51 87 l2.6 -6 M55.4 87 l2.6 -6 M59.8 87 l2.6 -6 M137.6 87 l2.6 -6 M142 87 l2.6 -6 M146.4 87 l2.6 -6"/>
+<path class="sc-blush" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
 <rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
 </g>
