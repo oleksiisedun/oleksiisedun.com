@@ -46,6 +46,14 @@ const notesTrail = (tree, categoryPath, linkLast) => {
 };
 
 /**
+ * Browser tab path of a page under the notes section.
+ * @param {{ label: string }[]} items - Breadcrumb items starting with the home page.
+ * @param {string} [last] - Extra final segment (the note title).
+ * @returns {string[]} Segments after `~/`: Нотатки, categories…, last.
+ */
+const tabTrail = (items, last) => [...items.slice(1).map((item) => item.label), ...(last ? [last] : [])];
+
+/**
  * Renders the home page: hero (avatar slot + terminal window), category cards, latest notes.
  * @param {CategoryNode[]} tree
  * @param {Entry[]} notes - All notes, newest first.
@@ -95,6 +103,7 @@ export const notePage = (note, tree, threadsUrl) => {
     : '';
   return renderPage({
     title: note.title,
+    trail: tabTrail(notesTrail(tree, note.category ?? '', true), note.title),
     description: note.description,
     path: note.path,
     type: 'article',
@@ -148,6 +157,7 @@ export const categoryPage = (category, tree) => {
   const intro = category.intro ? `<div class="prose">${renderMarkdown(category.intro).html}</div>` : '';
   return renderPage({
     title: category.title,
+    trail: tabTrail(notesTrail(tree, category.path, false)),
     description: category.description,
     path,
     section: 'notes',
@@ -206,6 +216,7 @@ ${
 export const notFoundPage = () =>
   renderPage({
     title: UI.notFoundTitle,
+    trail: ['404'],
     path: '/404.html',
     body: `<div class="page not-found">
 <div class="al al-hero" data-al data-mood="sad" data-mood-locked></div>

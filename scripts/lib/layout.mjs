@@ -91,11 +91,13 @@ ${CONTACT_LINKS.map((link) => `<a href="${link.href}" rel="noopener" aria-label=
 
 /**
  * Wraps page content in the full HTML document.
- * @param {{ title: string, description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, terminal?: boolean, body: string }} page
+ * @param {{ title: string, trail?: string[], description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, terminal?: boolean, body: string }} page
+ * `trail` is the path shown in the browser tab as `~/a/b` (default: just the title).
  * @returns {string} Full HTML document.
  */
 export const renderPage = ({
   title,
+  trail,
   description = '',
   path,
   type = 'website',
@@ -103,7 +105,7 @@ export const renderPage = ({
   terminal = false,
   body,
 }) => {
-  const fullTitle = path === '/' ? TITLE_NAME : `${title} · ${TITLE_NAME}`;
+  const fullTitle = path === '/' ? TITLE_NAME : `${TITLE_NAME}/${(trail ?? [title]).join('/')}`;
   const url = `${SITE_URL}${path}`;
   return `<!DOCTYPE html>
 <html lang="${UI.lang}" data-theme="dark">

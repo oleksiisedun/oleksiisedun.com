@@ -14,7 +14,7 @@ test('build turns a note into an HTML page with Open Graph tags', () => {
   assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 3, bookmarks: 1 });
 
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.match(html, /<title>Перша нотатка · ~<\/title>/);
+  assert.match(html, /<title>~\/Нотатки\/ШІ\/Перша нотатка<\/title>/);
   assert.match(html, /<meta property="og:url" content="https:\/\/oleksiisedun\.com\/notes\/ai\/first-note\/">/);
   assert.match(html, /<strong>жирним<\/strong>/);
   assert.match(html, /<h2 id="розділ">Розділ<\/h2>/);
@@ -77,6 +77,7 @@ test('build writes the home page, category pages and a 404 page', () => {
 
   const category = readFileSync(join(outDir, 'notes/medicine/index.html'), 'utf8');
   assert.match(category, /Новіша нотатка/);
+  assert.match(category, /<title>~\/Нотатки\/Медицина<\/title>/);
   assert.match(category, /<h1><span aria-hidden="true">🩺<\/span> Медицина<\/h1>/);
   assert.match(category, /<p class="lead">Здоров’я та препарати<\/p>/);
   assert.doesNotMatch(category, /class="card" href="\/notes\/ai\/first-note\/"/);
