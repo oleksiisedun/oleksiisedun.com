@@ -23,17 +23,17 @@ export const FACES = {
   sleepy: { eye: 'sleepy', blush: false },
 };
 
-// The library draws on a 320x240 screen (Face.cpp, Eye.cpp, Mouth.cpp). Here that screen is the 128x96
-// rectangle at (36, 44) of the 200x200 viewBox, so every value is `origin + pixels * 0.4`.
-export const SCREEN = { x: 36, y: 44, width: 128, height: 96 };
-export const EYE_RADIUS = 3.2;
+// The library draws on a 320x240 screen (Face.cpp, Eye.cpp, Mouth.cpp). Here that screen is the 112x84
+// rectangle at (44, 40) of the 200x200 viewBox, so every value is `origin + pixels * 0.35`.
+export const SCREEN = { x: 44, y: 40, width: 112, height: 84 };
+export const EYE_RADIUS = 2.8;
 /** Screen-left and screen-right eye centers; `inner` is the direction toward the nose. */
 export const EYES = [
-  { side: 'l', cx: 72, cy: 81.2, inner: 1 },
-  { side: 'r', cx: 128, cy: 82.4, inner: -1 },
+  { side: 'l', cx: 75.5, cy: 72.6, inner: 1 },
+  { side: 'r', cx: 124.5, cy: 73.6, inner: -1 },
 ];
 /** The closed mouth is wide and thin; talking makes it narrower and taller. */
-export const MOUTH = { cx: 101.2, cy: 103.2, width: 36, height: 1.6 };
+export const MOUTH = { cx: 101, cy: 91.8, width: 31.5, height: 1.4 };
 
 /**
  * The background-colored triangle that slants the top of an angry (inner corner) or sad (outer corner) eye.

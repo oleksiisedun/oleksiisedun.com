@@ -39,19 +39,19 @@ const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Син
 <rect class="sc-foot" x="102" y="176" width="58" height="16" rx="4"/>
 </g>
 <g class="sc-head">
-<rect class="sc-shell-shade" x="20" y="30" width="160" height="136" rx="24"/>
-<rect class="sc-shell" x="20" y="30" width="160" height="132" rx="24"/>
-<rect class="sc-shell-shade" x="34" y="42" width="132" height="100" rx="9"/>
-<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="8"/>
-<polygon class="sc-glare" points="40,48 92,48 52,136 40,136"/>
-<circle class="sc-lens" cx="100" cy="152" r="4"/>
-<circle class="sc-sensor" cx="82" cy="152" r="1"/>
-<circle class="sc-sensor" cx="116" cy="152" r="1"/>
-<circle class="sc-sensor" cx="123" cy="152" r="1"/>
-<circle class="sc-led" cx="48" cy="36" r="2"/>
+<rect class="sc-shell-shade" x="28" y="22" width="144" height="144" rx="20"/>
+<rect class="sc-shell" x="28" y="22" width="144" height="140" rx="20"/>
+<rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
+<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
+<polygon class="sc-glare" points="48,44 92,44 56,120 48,120"/>
+<circle class="sc-lens" cx="100" cy="141" r="3.6"/>
+<circle class="sc-sensor" cx="84" cy="141" r="0.9"/>
+<circle class="sc-sensor" cx="114" cy="141" r="0.9"/>
+<circle class="sc-sensor" cx="120" cy="141" r="0.9"/>
+<circle class="sc-led" cx="44" cy="26" r="1.8"/>
 <g class="sc-face">
 ${EYES.map(eyeMarkup).join('\n')}
-<path class="sc-blush" d="M44 98 l3 -7 M49 98 l3 -7 M54 98 l3 -7 M143 98 l3 -7 M148 98 l3 -7 M153 98 l3 -7"/>
+<path class="sc-blush" d="M51 87 l2.6 -6 M55.4 87 l2.6 -6 M59.8 87 l2.6 -6 M137.6 87 l2.6 -6 M142 87 l2.6 -6 M146.4 87 l2.6 -6"/>
 <rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
 </g>
