@@ -1,6 +1,8 @@
-/* StackChan: virtual robot (SVG built by js/stackchan.js). Colors come from the tokens in site.css. */
+/* StackChan: virtual robot, a CSS 3D model built by js/stackchan-model.js. Colors come from the tokens in site.css. */
 
 .stackchan {
+  --u: calc(var(--sc-size, 10rem) / 200); /* one unit of the model's 200x200 design grid */
+
   position: relative;
   width: var(--sc-size, 10rem);
   aspect-ratio: 1;
@@ -13,57 +15,112 @@
   --sc-size: 11rem;
 }
 
+/* The camera looks slightly from above and from the side, so the volume reads even when the robot is still. */
+.sc-stage {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--sc-size, 10rem) * 6);
+}
+
+.sc-scene,
+.sc-yaw,
+.sc-pitch,
+.sc-breathe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.sc-scene {
+  top: 47%;
+  left: 50%;
+  transform: scale(0.9) rotateX(-14deg) rotateY(22deg);
+}
+
+/* The head turns about the vertical axis through the ring and nods about the bottom edge of the head. */
+.sc-yaw {
+  transform: rotateY(calc(var(--sc-yaw, 0) * 1deg));
+  transition: transform 0.3s ease-out;
+}
+
+.sc-pitch {
+  transform: translateY(calc(var(--pivot) * var(--u))) rotateX(calc(var(--sc-pitch, 0) * -1deg));
+  transition: transform 0.3s ease-out;
+}
+
+.sc-breathe {
+  animation: sc-breathe 4s ease-in-out infinite;
+}
+
+/* One flat face of the model. `--shade` (percent of black) is the light baked in by the model markup. */
+.sc-poly {
+  position: absolute;
+  top: calc(var(--h) * var(--u) / -2);
+  left: calc(var(--w) * var(--u) / -2);
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: color-mix(in srgb, var(--part), var(--black) calc(var(--shade) * 1%));
+  backface-visibility: hidden;
+}
+
+.sc-round {
+  border-radius: 50%;
+}
+
+.sc-p-head {
+  --part: var(--sc-shell);
+
+  border-radius: calc(14 * var(--u));
+}
+
+.sc-p-neck {
+  --part: var(--sc-shell-shade);
+}
+
+.sc-p-neck-flat {
+  --part: color-mix(in srgb, var(--sc-shell-shade), var(--black) 35%);
+}
+
+.sc-p-ring {
+  --part: color-mix(in srgb, var(--sc-body-shade), var(--black) 30%);
+}
+
+.sc-p-ring-top {
+  --part: color-mix(in srgb, var(--sc-body-shade), var(--sc-glare) 10%);
+}
+
+.sc-p-slot-tab {
+  --part: var(--sc-body-shade);
+}
+
+.sc-p-slot {
+  --part: color-mix(in srgb, var(--sc-body-shade), var(--black) 70%);
+}
+
+.sc-p-plate {
+  --part: var(--sc-body);
+}
+
+.sc-p-plate-top {
+  --part: color-mix(in srgb, var(--sc-body), var(--sc-glare) 6%);
+}
+
+/* The outer front corner of each foot is cut off at 45 degrees. */
+.sc-chamfer-left {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(14 * var(--u)) 100%, 0 calc(100% - 14 * var(--u)));
+}
+
+.sc-chamfer-right {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14 * var(--u)), calc(100% - 14 * var(--u)) 100%, 0 100%);
+}
+
 .sc {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
-}
-
-/* The base follows the real one: a light neck with a recessed panel on a dark turntable ring, which sits on
-   a flat plate with a notch in the front and chamfered corners. The wide neck tilting on the ring is the hinge; the small slot in the ring is only a seam. */
-.sc-neck {
-  fill: var(--sc-shell-shade);
-}
-
-.sc-neck-panel {
-  fill: color-mix(in srgb, var(--sc-shell-shade), var(--black) 35%);
-}
-
-.sc-disc {
-  fill: color-mix(in srgb, var(--sc-body-shade), var(--black) 30%);
-}
-
-.sc-disc-top {
-  fill: color-mix(in srgb, var(--sc-body-shade), var(--sc-glare) 10%);
-}
-
-.sc-slot {
-  fill: color-mix(in srgb, var(--sc-body-shade), var(--black) 70%);
-}
-
-.sc-slot-tab {
-  fill: var(--sc-body-shade);
-}
-
-.sc-ledge {
-  fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 6%);
-}
-
-.sc-foot {
-  fill: var(--sc-body);
-}
-
-.sc-foot-end {
-  fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 12%);
-}
-
-.sc-foot-groove {
-  fill: var(--sc-body-shade);
-}
-
-.sc-shell-shade {
-  fill: var(--sc-shell-shade);
 }
 
 .sc-sensor {
@@ -93,24 +150,6 @@
 
 .sc-screen {
   fill: var(--sc-screen);
-}
-
-/* The head only breathes here; turning and nodding are drawn from JS (`applyPose` in stackchan.js). */
-.sc-head {
-  animation: sc-breathe 4s ease-in-out infinite;
-}
-
-/* The front face turns about the neck axis and nods about the bottom edge of the head. */
-.sc-front,
-.sc-side,
-.sc-neck-panel {
-  transform-box: view-box;
-  transform-origin: 100px 166px;
-}
-
-.sc-side,
-.sc-top {
-  fill: var(--sc-shell-shade);
 }
 
 .sc-face {
@@ -185,16 +224,17 @@
 
 @keyframes sc-breathe {
   50% {
-    translate: 0 -3px;
+    translate: 0 calc(-3 * var(--u));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-head {
+  .sc-breathe {
     animation: none;
   }
 
-  .sc-head,
+  .sc-yaw,
+  .sc-pitch,
   .sc-face,
   .sc-blush {
     transition: none;

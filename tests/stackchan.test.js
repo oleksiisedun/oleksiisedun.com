@@ -11,10 +11,11 @@ import {
   EYE_RADIUS,
   FACES,
   faceFor,
-  headGeometry,
+  faceShade,
   headPose,
   lidPoints,
   pickPhrase,
+  prismFaces,
 } from '../src/js/stackchan-emotions.js';
 
 describe('faceFor', () => {
@@ -61,28 +62,40 @@ describe('headPose', () => {
   });
 });
 
-describe('headGeometry', () => {
-  it('shows only the front face when the head faces front', () => {
-    const g = headGeometry(0, 0);
-    assert.equal(g.scaleX, 1);
-    assert.equal(g.shiftX, 0);
-    assert.equal(g.sideWidth, 0);
-    assert.equal(g.topHeight, 0);
+describe('faceShade', () => {
+  it('lights the top and the front more than the right side and the bottom', () => {
+    const top = faceShade(90, 0);
+    const front = faceShade(0, 0);
+    const left = faceShade(0, -90);
+    const right = faceShade(0, 90);
+    const bottom = faceShade(-90, 0);
+    assert.ok(top < front && front < right);
+    assert.ok(left < right);
+    assert.ok(bottom >= right);
   });
 
-  it('narrows the front face and shows the side it turns away from', () => {
-    const right = headGeometry(30, 0);
-    assert.ok(right.scaleX < 1 && right.shiftX > 0);
-    assert.ok(right.sideWidth > 0);
-    assert.ok(right.sideX < 100 - 72 * right.scaleX, 'the strip is left of the front face when turning right');
-    const left = headGeometry(-30, 0);
-    assert.equal(left.sideWidth, right.sideWidth);
-    assert.ok(left.sideX > 100, 'the strip is right of the front face when turning left');
+  it('stays between fully lit and the darkest shade', () => {
+    for (const rx of [-90, 0, 90]) {
+      for (const ry of [-180, -90, 0, 90, 180]) {
+        const shade = faceShade(rx, ry);
+        assert.ok(shade >= 0 && shade <= 45, `${rx}/${ry} -> ${shade}`);
+      }
+    }
+  });
+});
+
+describe('prismFaces', () => {
+  it('splits a cylinder into equal faces that start at the front', () => {
+    const faces = prismFaces(60, 24);
+    assert.equal(faces.length, 24);
+    assert.equal(faces[0].angle, 0);
+    assert.ok(faces.every(({ angle }) => angle > -180 && angle <= 180));
+    assert.ok(faces.every(({ width }) => Math.abs(width - faces[0].width) < 1e-9));
   });
 
-  it('shows the top only when nodding down', () => {
-    assert.ok(headGeometry(0, 8).topHeight > 0);
-    assert.equal(headGeometry(0, -8).topHeight, 0);
+  it('closes the ring: the faces touch at the corners of a polygon of that radius', () => {
+    const [{ width, apothem }] = prismFaces(60, 24);
+    assert.ok(Math.abs(Math.hypot(width / 2, apothem) - 60) < 1e-9);
   });
 });
 

@@ -1,13 +1,7 @@
 // Pure StackChan logic (no DOM): face per emotion, face geometry, head pose from pointer offset, phrase picking.
 // The emotion set and the face itself mirror m5stack-avatar (MIT, https://github.com/stack-chan/m5stack-avatar).
 
-import {
-  STACKCHAN_HEAD_DEPTH,
-  STACKCHAN_MAX_PAN_X,
-  STACKCHAN_MAX_PAN_Y,
-  STACKCHAN_MAX_PITCH_DEG,
-  STACKCHAN_MAX_YAW_DEG,
-} from './config.js';
+import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_PAN_Y, STACKCHAN_MAX_PITCH_DEG, STACKCHAN_MAX_YAW_DEG } from './config.js';
 
 /** @typedef {'round'|'happy'|'sleepy'|'angry'|'sad'} EyeShape */
 
@@ -87,41 +81,49 @@ export const headPose = (dx, dy, halfWidth, halfHeight) => {
   };
 };
 
-const HEAD_CENTER_X = 100;
-const HEAD_HALF_WIDTH = 72;
-export const NECK_RADIUS = 57;
 /**
  * @param {number} degrees
  * @returns {number} The angle in radians.
  */
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
+// Direction toward the light (x right, y down, z toward the viewer): upper left, in front.
+const LIGHT = [-0.43, -0.77, 0.48];
+const AMBIENT = 0.35;
+const MAX_SHADE = 45; // percent of black mixed into a face that gets no light
+
 /**
- * Projects the head box turned by `yaw` and nodded by `pitch` onto the front view (orthographic): the front
- * face narrows and slides, the side it turns away from shows as a strip, and a nod down shows the top.
- * @param {number} yaw - Degrees; positive turns the face to the viewer's right.
- * @param {number} pitch - Degrees; positive nods down.
- * @returns {{ shiftX: number, scaleX: number, scaleY: number, sideX: number, sideWidth: number,
- *   topHeight: number, neckShift: number }} Transforms for the front face (`shiftX`, `scaleX`, `scaleY`), the
- *   side strip (`sideX`, `sideWidth`; 0 when facing front), the top strip height (in front-face units) and the
- *   shift of the neck's flat panel as it turns with the head.
+ * How dark a flat face of the 3D model is, from where it points. `transform: rotateX(rx) rotateY(ry)` turns a
+ * face whose normal starts out as (0, 0, 1); the light is fixed to the model, so the shading never changes.
+ * @param {number} rxDeg - rotateX of the face, in degrees.
+ * @param {number} ryDeg - rotateY of the face, in degrees.
+ * @returns {number} Percent of black to mix into the face color (0 = fully lit).
  */
-export const headGeometry = (yaw, pitch) => {
-  const sin = Math.sin(toRadians(yaw));
-  const cos = Math.cos(toRadians(yaw));
-  const sinPitch = Math.sin(toRadians(pitch));
-  const cosPitch = Math.cos(toRadians(pitch));
-  const sideWidth = STACKCHAN_HEAD_DEPTH * Math.abs(sin);
-  const outer = HEAD_CENTER_X + Math.sign(-sin) * (HEAD_HALF_WIDTH * cos + sideWidth / 2);
-  return {
-    shiftX: (STACKCHAN_HEAD_DEPTH / 2) * sin,
-    scaleX: cos,
-    scaleY: cosPitch,
-    sideX: sin >= 0 ? outer : outer - sideWidth,
-    sideWidth,
-    topHeight: pitch > 0 ? (STACKCHAN_HEAD_DEPTH * sinPitch) / cosPitch : 0,
-    neckShift: NECK_RADIUS * sin,
-  };
+export const faceShade = (rxDeg, ryDeg) => {
+  const rx = toRadians(rxDeg);
+  const ry = toRadians(ryDeg);
+  const x = Math.sin(ry);
+  const z = Math.cos(ry);
+  const normal = [x, -z * Math.sin(rx), z * Math.cos(rx)];
+  const lit = Math.max(0, normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]);
+  return MAX_SHADE * (1 - Math.min(1, AMBIENT + (1 - AMBIENT) * lit));
+};
+
+/**
+ * The flat faces that approximate a cylinder (the neck and the turntable ring).
+ * @param {number} radius - Cylinder radius.
+ * @param {number} segments - Number of faces around it.
+ * @returns {{ angle: number, width: number, apothem: number }[]} Each face: its rotateY angle in degrees
+ *   (0 = facing the viewer), its width and its distance from the axis.
+ */
+export const prismFaces = (radius, segments) => {
+  const step = 360 / segments;
+  const width = 2 * radius * Math.sin(Math.PI / segments);
+  const apothem = radius * Math.cos(Math.PI / segments);
+  return Array.from({ length: segments }, (_, k) => {
+    const turn = k * step;
+    return { angle: turn > 180 ? turn - 360 : turn, width, apothem };
+  });
 };
 
 /**
