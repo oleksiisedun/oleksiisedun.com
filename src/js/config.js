@@ -15,6 +15,12 @@ export const TYPING_DELAY = 5;
 export const TRACKERS = [
   { icon: 'fa-smoking-ban', label: 'Smoke-Free', prefix: "I haven't smoked for", date: '25.02.2026' },
   { icon: 'fa-laptop-code', label: 'Working in IT', prefix: 'I have been working in IT for', date: '12.12.2011' },
+  {
+    icon: 'fa-shield-halved',
+    label: 'National Guard',
+    prefix: 'I have been serving in the National Guard of Ukraine for',
+    date: '22.08.2024',
+  },
 ];
 
 // External endpoints
