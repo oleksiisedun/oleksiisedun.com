@@ -20,15 +20,33 @@
   overflow: visible;
 }
 
-.sc-collar {
+/* The base follows the real one: a light neck with a recessed panel, a dark turntable ring, and a wide
+   foot block split by a central groove, with lighter chamfered end faces. */
+.sc-neck {
+  fill: var(--sc-shell-shade);
+}
+
+.sc-neck-panel {
+  fill: color-mix(in srgb, var(--sc-shell-shade), var(--black) 35%);
+}
+
+.sc-disc {
   fill: var(--sc-body-shade);
+}
+
+.sc-hub {
+  fill: var(--sc-body);
 }
 
 .sc-foot {
   fill: var(--sc-body);
 }
 
-.sc-disc {
+.sc-foot-end {
+  fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 12%);
+}
+
+.sc-foot-groove {
   fill: var(--sc-body-shade);
 }
 
