@@ -35,6 +35,10 @@
 }
 
 /* The hinge: a post that runs from the turntable down through the foot groove. */
+.sc-disc-top {
+  fill: color-mix(in srgb, var(--sc-body-shade), var(--sc-glare) 10%);
+}
+
 .sc-hub {
   fill: var(--sc-body-shade);
   stroke: color-mix(in srgb, var(--sc-body-shade), var(--black) 50%);

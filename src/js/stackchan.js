@@ -32,16 +32,9 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 };
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Синапс">
-<g class="sc-body">
-<rect class="sc-neck" x="38" y="164" width="124" height="12"/>
-<path class="sc-neck-panel" d="M49 166H151V168L147 172H53L49 168Z"/>
-<rect class="sc-disc" x="41" y="174" width="118" height="11" rx="4"/>
-<rect class="sc-foot" x="35" y="182" width="130" height="18" rx="1.5"/>
-<path class="sc-foot-end" d="M36.5 182H47V200H36.5Q35 200 35 198.5V183.5Q35 182 36.5 182ZM163.5 182H153V200H163.5Q165 200 165 198.5V183.5Q165 182 163.5 182Z"/>
-<rect class="sc-foot-groove" x="94" y="182" width="12" height="18"/>
-<rect class="sc-hub" x="96" y="174" width="8" height="26"/>
-</g>
 <g class="sc-head">
+<rect class="sc-neck" x="38" y="162" width="124" height="11"/>
+<path class="sc-neck-panel" d="M49 166H151V168L147 172H53L49 168Z"/>
 <rect class="sc-shell-shade" x="28" y="22" width="144" height="144" rx="20"/>
 <rect class="sc-shell" x="28" y="22" width="144" height="140" rx="20"/>
 <rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
@@ -57,6 +50,14 @@ ${EYES.map(eyeMarkup).join('\n')}
 <path class="sc-blush" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
 <rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
+</g>
+<g class="sc-body">
+<rect class="sc-disc" x="41" y="176" width="118" height="10" rx="4"/>
+<rect class="sc-disc-top" x="42" y="176.5" width="116" height="2.5" rx="1.25"/>
+<rect class="sc-foot" x="35" y="183" width="130" height="17" rx="1.5"/>
+<path class="sc-foot-end" d="M36.5 183H47V200H36.5Q35 200 35 198.5V184.5Q35 183 36.5 183ZM163.5 183H153V200H163.5Q165 200 165 198.5V184.5Q165 183 163.5 183Z"/>
+<rect class="sc-foot-groove" x="94" y="183" width="12" height="17"/>
+<rect class="sc-hub" x="96" y="171" width="8" height="29"/>
 </g>
 </svg>
 <div class="sc-bubble" role="status" aria-live="polite" hidden></div>`;
