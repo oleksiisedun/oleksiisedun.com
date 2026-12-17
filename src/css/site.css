@@ -732,12 +732,12 @@ kbd {
   height: 0.4rem;
   border-right: 1px solid var(--muted);
   border-bottom: 1px solid var(--muted);
-  transform: rotate(45deg);
+  transform: rotate(-45deg);
   transition: transform 0.15s;
 }
 
 .tree details[open] > summary::after {
-  transform: rotate(225deg);
+  transform: rotate(45deg);
 }
 
 .tree summary a {
