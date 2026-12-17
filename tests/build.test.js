@@ -111,6 +111,7 @@ test('nested categories get their own pages, tree groups that open on the curren
     /<details open><summary><a class="tree-category" href="\/notes\/ai\/agents\/" aria-current="page">/,
   );
   assert.doesNotMatch(child, /<details open><summary><a class="tree-category" href="\/notes\/medicine\/"/);
+  assert.match(child, /<\/a><svg class="icon tree-chevron"/);
   assert.match(child, /rel="next"/);
 
   const nested = readFileSync(join(outDir, 'notes/ai/agents/nested/index.html'), 'utf8');

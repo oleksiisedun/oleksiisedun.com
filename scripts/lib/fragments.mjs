@@ -1,6 +1,7 @@
 // HTML fragments shared by several pages: breadcrumbs, tags, listings, cards, section tree, pager, window frame. Pure.
 
 import { categoryHref } from './categories.mjs';
+import { ICONS } from './layout.mjs';
 import { escapeHtml } from './render.mjs';
 import { DEFAULT_NOTE_ICON, UI, plural } from './strings.mjs';
 
@@ -105,7 +106,7 @@ const treeCategory = (node, currentPath) => {
         `<li><a href="${escapeHtml(note.path)}"${note.path === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(note.title)}</a></li>`,
     ),
   ];
-  return `<li><details${currentPath.startsWith(href) ? ' open' : ''}><summary><a class="tree-category" href="${escapeHtml(href)}"${current}>${escapeHtml(node.title)}</a></summary><ul>${items.join('')}</ul></details></li>`;
+  return `<li><details${currentPath.startsWith(href) ? ' open' : ''}><summary><a class="tree-category" href="${escapeHtml(href)}"${current}>${escapeHtml(node.title)}</a>${ICONS.chevron}</summary><ul>${items.join('')}</ul></details></li>`;
 };
 
 /**

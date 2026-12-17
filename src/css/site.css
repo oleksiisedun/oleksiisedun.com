@@ -725,19 +725,22 @@ kbd {
   display: none;
 }
 
-.tree summary::after {
-  content: '';
+.tree-chevron {
   flex: none;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-right: 1px solid var(--muted);
-  border-bottom: 1px solid var(--muted);
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted);
+  transition:
+    transform 0.15s,
+    color 0.15s;
 }
 
-.tree details[open] > summary::after {
-  transform: rotate(45deg);
+.tree details[open] > summary > .tree-chevron {
+  transform: rotate(90deg);
+}
+
+.tree summary:hover > .tree-chevron {
+  color: var(--text);
 }
 
 .tree summary a {
