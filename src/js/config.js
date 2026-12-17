@@ -30,7 +30,7 @@ export const GITHUB_PROFILE_URL = 'https://github.com/oleksiisedun';
 /** Contact links shown in the page footer (build). */
 export const CONTACT_LINKS = [
   { label: 'GitHub', href: GITHUB_PROFILE_URL },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/oleksiisedun/' },
+  { label: 'Threads', href: 'https://www.threads.com/@oleksiisedun' },
   { label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
 ];
 
