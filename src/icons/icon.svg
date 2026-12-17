@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Same body and head as the SVG in src/js/stackchan.js (dark-theme colors), with an empty screen. -->
   <rect width="512" height="512" fill="#0d0d0d"/>
-  <g transform="translate(16 -13) scale(2.4)">
-    <rect x="78" y="158" width="44" height="14" rx="3" fill="#262524"/>
-    <rect x="56" y="170" width="88" height="24" rx="8" fill="#3a3836"/>
-    <circle cx="128" cy="182" r="2.6" fill="#ff7a1a"/>
+  <g transform="translate(16 -8) scale(2.4)">
+    <rect x="76" y="158" width="48" height="18" rx="3" fill="#262524"/>
+    <rect x="48" y="174" width="48" height="16" rx="8" fill="#3a3836"/>
+    <rect x="104" y="174" width="48" height="16" rx="8" fill="#3a3836"/>
     <rect x="20" y="30" width="160" height="136" rx="24" fill="#c8c4be"/>
     <rect x="20" y="30" width="160" height="132" rx="24" fill="#e8e6e3"/>
     <rect x="34" y="42" width="132" height="100" rx="9" fill="#c8c4be"/>
     <rect x="36" y="44" width="128" height="96" rx="8" fill="#000"/>
     <polygon points="40,48 92,48 52,136 40,136" fill="#fff" opacity="0.06"/>
-    <rect x="55" y="149" width="18" height="4" rx="2" fill="#c8c4be"/>
-    <rect x="91" y="149" width="18" height="4" rx="2" fill="#c8c4be"/>
-    <rect x="127" y="149" width="18" height="4" rx="2" fill="#c8c4be"/>
+    <circle cx="100" cy="151" r="4" fill="#000"/>
+    <circle cx="98.6" cy="149.6" r="1.1" fill="#fff" opacity="0.5"/>
+    <rect x="108" y="149.5" width="6" height="3" rx="1.5" fill="#c8c4be"/>
+    <circle cx="48" cy="36" r="2" fill="#c8c4be"/>
   </g>
 </svg>
