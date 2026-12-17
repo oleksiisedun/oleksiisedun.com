@@ -62,7 +62,7 @@ const header = (section, mini) => {
    */
   const link = (key) => `<a href="/${key}/"${section === key ? ' aria-current="page"' : ''}>${UI[key]}</a>`;
   return `<header class="site-header">
-<a class="logo" href="/" aria-label="oleksiisedun" data-logo><span class="logo-text">oleksiisedun</span></a>
+<a class="logo" href="/" aria-label="${SITE_NAME}" data-logo><span class="logo-text">${SITE_NAME}</span></a>
 ${mini ? '<div class="stackchan stackchan-mini" data-stackchan></div>' : ''}
 <button class="icon-btn burger" type="button" aria-label="${UI.menu}" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>${ICONS.menu}</button>
 <div class="site-menu" id="site-menu">

@@ -38,8 +38,8 @@ export const GITHUB_PROFILE_URL = 'https://github.com/oleksiisedun';
 /** @type {ContactLink[]} */
 export const CONTACT_LINKS = [
   { icon: 'github', label: 'GitHub', href: GITHUB_PROFILE_URL },
-  { icon: 'email', label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
   { icon: 'threads', label: 'Threads', href: 'https://www.threads.com/@oleksiisedun' },
+  { icon: 'email', label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
 ];
 
 // Logo hover effect (dead.md: scramble every 50 ms, 8 times), started once the pointer has rested on the logo

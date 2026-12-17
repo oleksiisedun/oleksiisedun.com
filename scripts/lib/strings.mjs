@@ -18,7 +18,7 @@ export const CATEGORY_NAMES = /** @type {Record<string, string>} */ ({
 
 export const UI = {
   lang: 'uk',
-  tagline: 'Персональний простір інженера',
+  tagline: "An Engineer's Personal Space",
   home: 'Головна',
   skip: 'До основного вмісту',
   notes: 'Нотатки',
