@@ -33,9 +33,10 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Синапс">
 <g class="sc-body">
-<rect class="sc-collar" x="76" y="158" width="48" height="18" rx="3"/>
-<rect class="sc-foot" x="48" y="174" width="48" height="16" rx="8"/>
-<rect class="sc-foot" x="104" y="174" width="48" height="16" rx="8"/>
+<rect class="sc-collar" x="80" y="156" width="40" height="18" rx="2"/>
+<rect class="sc-disc" x="52" y="170" width="96" height="6" rx="3"/>
+<rect class="sc-foot" x="40" y="176" width="58" height="16" rx="4"/>
+<rect class="sc-foot" x="102" y="176" width="58" height="16" rx="4"/>
 </g>
 <g class="sc-head">
 <rect class="sc-shell-shade" x="20" y="30" width="160" height="136" rx="24"/>
@@ -43,9 +44,10 @@ const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Син
 <rect class="sc-shell-shade" x="34" y="42" width="132" height="100" rx="9"/>
 <rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="8"/>
 <polygon class="sc-glare" points="40,48 92,48 52,136 40,136"/>
-<circle class="sc-lens" cx="100" cy="151" r="4"/>
-<circle class="sc-lens-glint" cx="98.6" cy="149.6" r="1.1"/>
-<rect class="sc-sensor" x="108" y="149.5" width="6" height="3" rx="1.5"/>
+<circle class="sc-lens" cx="100" cy="152" r="4"/>
+<circle class="sc-sensor" cx="82" cy="152" r="1"/>
+<circle class="sc-sensor" cx="116" cy="152" r="1"/>
+<circle class="sc-sensor" cx="123" cy="152" r="1"/>
 <circle class="sc-led" cx="48" cy="36" r="2"/>
 <g class="sc-face">
 ${EYES.map(eyeMarkup).join('\n')}

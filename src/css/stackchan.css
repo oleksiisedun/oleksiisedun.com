@@ -28,19 +28,20 @@
   fill: var(--sc-body);
 }
 
+.sc-disc {
+  fill: var(--sc-body-shade);
+}
+
 .sc-shell-shade,
 .sc-sensor {
   fill: var(--sc-shell-shade);
 }
 
-/* The CoreS3 camera and proximity sensor below the screen. */
+/* The CoreS3 camera below the screen: a lit ring, flanked by the proximity sensor dots. */
 .sc-lens {
-  fill: var(--black);
-}
-
-.sc-lens-glint {
-  fill: var(--sc-glare);
-  opacity: 0.5;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
 }
 
 /* The status LED by the screen lights up while the robot speaks (its bubble is visible), like the real one. */
