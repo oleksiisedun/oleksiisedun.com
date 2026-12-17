@@ -476,6 +476,7 @@ kbd {
 }
 
 .footer-links a {
+  display: flex;
   color: var(--muted);
 }
 
@@ -496,11 +497,6 @@ kbd {
 .hero-intro h1 {
   font-size: 2.25rem;
   margin-top: 1.25rem;
-}
-
-.hero-intro p {
-  color: var(--muted);
-  margin: 0;
 }
 
 .section h2 {

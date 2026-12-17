@@ -66,6 +66,11 @@ test('build writes the home page, category pages and a 404 page', () => {
   const home = readFileSync(join(outDir, 'index.html'), 'utf8');
   assert.match(home, /<a class="card" href="\/notes\/ai\/">/);
   assert.match(home, /1 нотатка/);
+  assert.match(home, /<h1>Персональний простір інженера<\/h1>/);
+  assert.match(home, /<meta property="og:site_name" content="oleksiisedun\.com">/);
+  for (const label of ['GitHub', 'Email', 'Threads']) {
+    assert.match(home, new RegExp(`<a href="[^"]+" rel="noopener" aria-label="${label}"[^>]*><svg`));
+  }
 
   const category = readFileSync(join(outDir, 'notes/medicine/index.html'), 'utf8');
   assert.match(category, /Новіша нотатка/);

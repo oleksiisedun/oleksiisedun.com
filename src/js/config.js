@@ -27,11 +27,19 @@ export const TRACKERS = [
 export const ANALYTICS_ENDPOINT = 'https://analytics.oleksiisedun.workers.dev/';
 export const GITHUB_PROFILE_URL = 'https://github.com/oleksiisedun';
 
-/** Contact links shown in the page footer (build). */
+/**
+ * @typedef {object} ContactLink
+ * @property {'github'|'email'|'threads'} icon - Key of the inline SVG in `ICONS` (`scripts/lib/layout.mjs`).
+ * @property {string} label - Accessible name and tooltip.
+ * @property {string} href
+ */
+
+/** Contact links shown as icons in the page footer (build). */
+/** @type {ContactLink[]} */
 export const CONTACT_LINKS = [
-  { label: 'GitHub', href: GITHUB_PROFILE_URL },
-  { label: 'Threads', href: 'https://www.threads.com/@oleksiisedun' },
-  { label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
+  { icon: 'github', label: 'GitHub', href: GITHUB_PROFILE_URL },
+  { icon: 'email', label: 'Email', href: 'mailto:oleksiisedun@gmail.com' },
+  { icon: 'threads', label: 'Threads', href: 'https://www.threads.com/@oleksiisedun' },
 ];
 
 // Logo hover effect (dead.md: scramble every 50 ms, 8 times), started once the pointer has rested on the logo
