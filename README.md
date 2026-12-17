@@ -43,11 +43,12 @@ graph TD
 Add a Markdown file and push to `main`:
 
 ```
-content/notes/<category>/<slug>.md
+content/notes/<category>[/<subcategory>]/<slug>.md
+content/notes/<category>/_index.md   # optional: title, icon, description, order of the category
 content/bookmarks/<slug>.md
 ```
 
-Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`, `threads: false` (do not post to Threads); bookmarks also need `url`. Category display names live in `scripts/lib/strings.mjs`.
+Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`, `threads: false` (do not post to Threads); bookmarks also need `url`. Category names, icons and order come from an optional `_index.md` in the category folder (`title`, `icon`, `description`, `order`); folders nest to any depth. Notes take an optional `icon`.
 
 New notes are posted to Threads automatically after deploy (a chain of numbered posts ending with the note link); `npm run threads:preview` shows the split without publishing. Setup and rules: [docs/threads-setup.md](docs/threads-setup.md), [docs/redesign-plan.md](docs/redesign-plan.md).
 
