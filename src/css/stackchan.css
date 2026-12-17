@@ -21,7 +21,7 @@
 }
 
 /* The base follows the real one: a light neck with a recessed panel on a dark turntable ring, which sits on
-   a flat plate with a notch in the front, screw holes and chamfered corners. The slot in the ring is the hinge. */
+   a flat plate with a notch in the front and chamfered corners. The slot in the ring is the hinge. */
 .sc-neck {
   fill: var(--sc-shell-shade);
 }
@@ -42,16 +42,13 @@
   fill: color-mix(in srgb, var(--sc-body-shade), var(--black) 70%);
 }
 
+/* The hinge tab stays upright while the neck tilts around it, so it is lighter than the ring behind. */
 .sc-slot-tab {
-  fill: var(--sc-body-shade);
+  fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 18%);
 }
 
 .sc-ledge {
   fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 6%);
-}
-
-.sc-screw {
-  fill: color-mix(in srgb, var(--sc-body), var(--black) 35%);
 }
 
 .sc-foot {

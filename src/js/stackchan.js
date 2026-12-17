@@ -52,18 +52,16 @@ ${EYES.map(eyeMarkup).join('\n')}
 </g>
 </g>
 <g class="sc-body">
-<path class="sc-ledge" d="M44 172H156L165 181H35Z"/>
-<ellipse class="sc-screw" cx="52" cy="178" rx="3.2" ry="0.9"/>
-<ellipse class="sc-screw" cx="148" cy="178" rx="3.2" ry="0.9"/>
-<rect class="sc-disc" x="43" y="172" width="114" height="10" rx="5"/>
-<rect class="sc-disc-top" x="45" y="172.4" width="110" height="2" rx="1"/>
-<rect class="sc-foot" x="35" y="181" width="58" height="19" rx="2"/>
-<rect class="sc-foot" x="107" y="181" width="58" height="19" rx="2"/>
-<path class="sc-foot-end" d="M37 181H49V200H37Q35 200 35 198V183Q35 181 37 181ZM163 181H151V200H163Q165 200 165 198V183Q165 181 163 181Z"/>
-<rect class="sc-foot-groove" x="93" y="181" width="14" height="16"/>
-<rect class="sc-slot-tab" x="94.5" y="173" width="11" height="9"/>
-<rect class="sc-slot" x="93.6" y="173" width="1.4" height="10"/>
-<rect class="sc-slot" x="105" y="173" width="1.4" height="10"/>
+<path class="sc-ledge" d="M44 175H156L165 182H35Z"/>
+<rect class="sc-disc" x="43" y="175" width="114" height="10" rx="5"/>
+<rect class="sc-disc-top" x="45" y="175.4" width="110" height="2" rx="1"/>
+<rect class="sc-foot" x="35" y="182" width="58" height="18" rx="2"/>
+<rect class="sc-foot" x="107" y="182" width="58" height="18" rx="2"/>
+<path class="sc-foot-end" d="M37 182H49V200H37Q35 200 35 198V184Q35 182 37 182ZM163 182H151V200H163Q165 200 165 198V184Q165 182 163 182Z"/>
+<rect class="sc-foot-groove" x="93" y="182" width="14" height="15"/>
+<rect class="sc-slot-tab" x="94.5" y="170" width="11" height="14"/>
+<rect class="sc-slot" x="93.6" y="170" width="1.4" height="15"/>
+<rect class="sc-slot" x="105" y="170" width="1.4" height="15"/>
 </g>
 </svg>
 <div class="sc-bubble" role="status" aria-live="polite" hidden></div>`;
