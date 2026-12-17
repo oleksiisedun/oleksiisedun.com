@@ -37,7 +37,7 @@
 .sc-scene {
   top: 47%;
   left: 50%;
-  transform: scale(0.9) rotateX(-14deg) rotateY(22deg);
+  transform: scale(0.82) rotateX(-14deg) rotateY(22deg);
 }
 
 /* The head turns about the vertical axis through the ring and nods about the bottom edge of the head. */
@@ -76,7 +76,31 @@
   border-radius: calc(14 * var(--u));
 }
 
-.sc-p-neck {
+/* A slice of the head: its edges are painted as bands (light on top, dark at the bottom and on the right),
+   so the stack of slices reads as one lit, rounded body. */
+.sc-p-head-slice {
+  --part: var(--sc-shell);
+
+  border-radius: calc(13 * var(--u));
+  background: var(--part);
+  box-shadow:
+    inset 0 calc(5 * var(--u)) 0 0 color-mix(in srgb, var(--part), var(--sc-glare) 30%),
+    inset calc(5 * var(--u)) 0 0 0 color-mix(in srgb, var(--part), var(--black) 8%),
+    inset calc(-5 * var(--u)) 0 0 0 color-mix(in srgb, var(--part), var(--black) 28%),
+    inset 0 calc(-5 * var(--u)) 0 0 color-mix(in srgb, var(--part), var(--black) 38%);
+}
+
+.sc-seam {
+  --part: color-mix(in srgb, var(--sc-shell), var(--black) 30%);
+}
+
+.sc-p-hole {
+  --part: color-mix(in srgb, var(--sc-shell), var(--black) 85%);
+}
+
+.sc-button {
+  border-radius: calc(6 * var(--u));
+}.sc-p-neck {
   --part: var(--sc-shell-shade);
 }
 

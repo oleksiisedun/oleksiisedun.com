@@ -2,13 +2,26 @@
 // Units are the old 200x200 SVG units (`--u` in CSS); the origin is the center of that square, x is right,
 // y is down and z points at the viewer. The proportions follow the real robot (M5Stack StackChan).
 
-import { EYE_RADIUS, EYES, faceShade, lidPoints, MOUTH, prismFaces, SCREEN } from './stackchan-emotions.js';
+import {
+  EYE_RADIUS,
+  EYES,
+  faceShade,
+  lidPoints,
+  MOUTH,
+  prismFaces,
+  SCREEN,
+  SCREEN_REMAP,
+} from './stackchan-emotions.js';
 
-const HEAD = { width: 144, height: 144, depth: 110 };
-const PIVOT_Y = 66; // the nod axis: the bottom of the head, over the neck
-const NECK = { radius: 57, top: 62, bottom: 74 };
-const RING = { radius: 60, top: 74, bottom: 84 };
-const PLATE = { halfWidth: 65, halfDepth: 66, top: 81, bottom: 100, notch: 7, notchDepth: 18, chamfer: 14 };
+// Measured on the real model (m5stack/StackChan, app/assets/stack_chan_model.glb): the head is 54 x 54 x 61.5 mm
+// and one millimeter is 2.667 units. The head is built from thin rounded slices, so it is solid from any angle.
+const HEAD = { width: 144, height: 144, depth: 164, slice: 4, radius: 13 };
+const REAR_CHAMFER = { depth: 24, height: 24 }; // the lower back edge is cut at an angle
+const SEAM_FROM_FRONT = 40; // the CoreS3 module ends here; the rest is the robot body
+const PIVOT_Y = 50; // the nod axis: the bottom of the head, over the neck
+const NECK = { radius: 61.5, top: 44, bottom: 63, flat: 51 };
+const RING = { radius: 62, top: 63, bottom: 69 };
+const PLATE = { halfWidth: 64, halfDepth: 74.5, top: 69, bottom: 94, notch: 7, notchDepth: 20, chamfer: 18 };
 const SEGMENTS = 24;
 const OVERLAP = 0.4; // faces of a prism are a bit wider than needed so no crack shows between them
 
@@ -84,35 +97,50 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
  * @returns {string} SVG markup.
  */
 const frontMarkup = () => `<svg class="sc" viewBox="28 22 144 144" role="img" aria-label="Синапс">
-<rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
+<rect class="sc-glass" x="32" y="26" width="136" height="134" rx="12"/>
 <rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
+<g transform="${SCREEN_REMAP}">
 <polygon class="sc-glare" points="52,59 94,59 60,129 52,129"/>
-<circle class="sc-lens" cx="100" cy="146" r="3.4"/>
-<circle class="sc-sensor" cx="69" cy="146" r="0.9"/>
-<circle class="sc-sensor" cx="115" cy="146" r="0.9"/>
-<circle class="sc-sensor" cx="121" cy="146" r="0.9"/>
-<circle class="sc-sensor" cx="134" cy="146" r="0.9"/>
+</g>
+<circle class="sc-lens" cx="100" cy="150" r="4"/>
+<circle class="sc-sensor" cx="62.6" cy="148" r="1"/>
+<circle class="sc-sensor" cx="117.5" cy="148" r="1"/>
+<circle class="sc-sensor" cx="124" cy="148" r="1"/>
+<circle class="sc-sensor" cx="137.4" cy="148" r="1"/>
 <g class="sc-face">
 ${EYES.map(eyeMarkup).join('\n')}
-<path class="sc-blush" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
+<path class="sc-blush" transform="${SCREEN_REMAP}" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
 <rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
 </svg>`;
 
 /**
- * The head box, positioned around the nod axis (the group is moved to the axis in CSS).
- * @returns {string} HTML of its six faces.
+ * The head: the front face (the screen) and a stack of thin rounded slices behind it, so every edge is round
+ * and the side is solid. The lower back edge is chamfered, the seam of the CoreS3 module is a darker slice,
+ * and the left side has the three microphone holes and the power button. Positioned around the nod axis (the
+ * group is moved to the axis in CSS), so the top of the head is at y = -height.
+ * @returns {string} HTML of the faces.
  */
 const headMarkup = () => {
-  const { width, height, depth } = HEAD;
-  const cy = -height / 2;
+  const { width, height, depth, slice } = HEAD;
+  const front = depth / 2;
+  const count = Math.round(depth / slice);
+  const slices = Array.from({ length: count }, (_, k) => {
+    const z = front - (k + 1) * slice;
+    const fromBack = z + front;
+    const cut = fromBack < REAR_CHAMFER.depth ? REAR_CHAMFER.height * (1 - fromBack / REAR_CHAMFER.depth) : 0;
+    const sliceHeight = height - cut;
+    const seam = Math.round(SEAM_FROM_FRONT / slice) === k + 1 ? 'sc-seam' : '';
+    return face('head-slice', width, sliceHeight, [0, -height + sliceHeight / 2, z], { extra: seam });
+  });
+  const left = -width / 2 - 0.3;
+  const holes = [-35.4, -13, 9].map((z) => face('hole', 13.5, 13.5, [left, -117.6, z], { ry: -90, extra: 'sc-round' }));
+  const button = face('hole', 23, 17, [left, -106.5, 60.8], { ry: -90, extra: 'sc-button' });
   return [
-    face('head', width, height, [0, cy, depth / 2], { inner: frontMarkup(), extra: 'sc-head-front' }),
-    face('head', width, height, [0, cy, -depth / 2], { ry: 180 }),
-    face('head', depth, height, [-width / 2, cy, 0], { ry: -90 }),
-    face('head', depth, height, [width / 2, cy, 0], { ry: 90 }),
-    face('head', width, depth, [0, -height, 0], { rx: 90 }),
-    face('head', width, depth, [0, 0, 0], { rx: -90 }),
+    ...slices,
+    face('head', width, height, [0, -height / 2, front], { inner: frontMarkup(), extra: 'sc-head-front' }),
+    ...holes,
+    button,
   ].join('');
 };
 
@@ -121,8 +149,7 @@ const headMarkup = () => {
  * @returns {string} HTML of its faces.
  */
 const neckMarkup = () => {
-  const { radius, top, bottom } = NECK;
-  const flatHalf = 47;
+  const { radius, top, bottom, flat: flatHalf } = NECK;
   const flatDepth = Math.sqrt(radius ** 2 - flatHalf ** 2);
   const flatAngle = (Math.asin(flatHalf / radius) * 180) / Math.PI;
   return (
@@ -138,13 +165,13 @@ const neckMarkup = () => {
 const ringMarkup = () => {
   const { radius, top, bottom } = RING;
   const front = radius * Math.cos(Math.PI / SEGMENTS) + 0.2;
-  const middle = top + 3.5;
+  const middle = top + 3;
   return (
     prism('ring', radius, top, bottom) +
     face('ring-top', radius * 2, radius * 2, [0, top, 0], { rx: 90, extra: 'sc-round' }) +
-    face('slot-tab', 11, 6, [0, middle, front]) +
-    face('slot', 1.4, 7, [-6, middle, front]) +
-    face('slot', 1.4, 7, [6, middle, front])
+    face('slot-tab', 11, 4, [0, middle, front]) +
+    face('slot', 1.4, 5, [-6, middle, front]) +
+    face('slot', 1.4, 5, [6, middle, front])
   );
 };
 
