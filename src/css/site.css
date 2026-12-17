@@ -87,8 +87,8 @@
   --accent-text: color-mix(in srgb, var(--accent) 65%, black);
   --code-bg: #f4f0ea;
   --danger: #b3342b;
-  --sc-shell: #2b2926;
-  --sc-shell-shade: #1b1a18;
+  --sc-shell: #55514c;
+  --sc-shell-shade: #423f3b;
   --sc-body: #9a948b;
   --sc-body-shade: #7d776f;
   --hl-keyword: #b3470a;
