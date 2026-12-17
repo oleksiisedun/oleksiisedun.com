@@ -20,12 +20,33 @@
   overflow: visible;
 }
 
-.sc-neck {
-  fill: var(--sc-neck);
+.sc-collar {
+  fill: var(--sc-body-shade);
 }
 
-.sc-base {
-  fill: var(--sc-base);
+.sc-box {
+  fill: var(--sc-body);
+}
+
+/* The body's indicator light breathes slowly and dims when the robot falls asleep. */
+.sc-led {
+  fill: var(--accent);
+  animation: sc-led 3s ease-in-out infinite;
+}
+
+.sc:has([data-eye='sleepy']) .sc-led {
+  opacity: 0.3;
+  animation: none;
+}
+
+.sc-shell-shade,
+.sc-button {
+  fill: var(--sc-shell-shade);
+}
+
+.sc-glare {
+  fill: var(--sc-glare);
+  opacity: 0.06;
 }
 
 .sc-shell {
@@ -114,6 +135,12 @@
   line-height: 1.4;
 }
 
+@keyframes sc-led {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 @keyframes sc-breathe {
   50% {
     translate: 0 -3px;
@@ -121,7 +148,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-head {
+  .sc-head,
+  .sc-led {
     animation: none;
   }
 

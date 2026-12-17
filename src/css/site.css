@@ -63,9 +63,11 @@
   --black: #000;
   --window-close-glyph: #fff;
   --sc-shell: #e8e6e3;
-  --sc-neck: #bdb9b3;
+  --sc-glare: #fff;
+  --sc-shell-shade: #c8c4be;
   --sc-blush: #ff6f91;
-  --sc-base: #3a3a3a;
+  --sc-body: #3a3836;
+  --sc-body-shade: #262524;
   --hl-keyword: #ff9d57;
   --hl-string: #8fc98f;
   --hl-number: #7cb7ff;
@@ -85,8 +87,9 @@
   --code-bg: #f4f0ea;
   --danger: #b3342b;
   --sc-shell: #2b2926;
-  --sc-neck: #4a4641;
-  --sc-base: #9a948b;
+  --sc-shell-shade: #1b1a18;
+  --sc-body: #9a948b;
+  --sc-body-shade: #7d776f;
   --hl-keyword: #b3470a;
   --hl-string: #2f7a36;
   --hl-number: #1d5fa8;

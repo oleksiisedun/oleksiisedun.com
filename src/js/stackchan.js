@@ -32,15 +32,20 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 };
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Синапс">
-<g class="sc-stand">
-<rect class="sc-neck" x="62" y="156" width="76" height="20" rx="6"/>
-<rect class="sc-base" x="44" y="173" width="112" height="9" rx="3"/>
-<rect class="sc-base" x="44" y="179" width="54" height="14" rx="4"/>
-<rect class="sc-base" x="102" y="179" width="54" height="14" rx="4"/>
+<g class="sc-body">
+<rect class="sc-collar" x="78" y="158" width="44" height="14" rx="3"/>
+<rect class="sc-box" x="56" y="170" width="88" height="24" rx="8"/>
+<circle class="sc-led" cx="128" cy="182" r="2.6"/>
 </g>
 <g class="sc-head">
-<rect class="sc-shell" x="20" y="30" width="160" height="136" rx="24"/>
-<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
+<rect class="sc-shell-shade" x="20" y="30" width="160" height="136" rx="24"/>
+<rect class="sc-shell" x="20" y="30" width="160" height="132" rx="24"/>
+<rect class="sc-shell-shade" x="34" y="42" width="132" height="100" rx="9"/>
+<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="8"/>
+<polygon class="sc-glare" points="40,48 92,48 52,136 40,136"/>
+<rect class="sc-button" x="55" y="149" width="18" height="4" rx="2"/>
+<rect class="sc-button" x="91" y="149" width="18" height="4" rx="2"/>
+<rect class="sc-button" x="127" y="149" width="18" height="4" rx="2"/>
 <g class="sc-face">
 ${EYES.map(eyeMarkup).join('\n')}
 <path class="sc-blush" d="M44 98 l3 -7 M49 98 l3 -7 M54 98 l3 -7 M143 98 l3 -7 M148 98 l3 -7 M153 98 l3 -7"/>
