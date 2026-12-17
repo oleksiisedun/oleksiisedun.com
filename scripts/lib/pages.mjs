@@ -1,12 +1,14 @@
 // Page bodies for the home page, notes, categories, bookmarks and 404. Pure: entries in, HTML strings out.
 
+import { categoryHref, categoryTrail, flattenTree, neighbours } from './categories.mjs';
+import { breadcrumbs, cardGrid, noteList, pager, sectionTree, tagList, time, windowFrame } from './fragments.mjs';
 import { renderPage } from './layout.mjs';
 import { escapeHtml, renderMarkdown } from './render.mjs';
-import { CATEGORY_NAMES, UI, categoryName, plural } from './strings.mjs';
+import { UI } from './strings.mjs';
 
 /**
  * @typedef {import('./content.mjs').Entry} Entry
- * @typedef {{ slug: string, name: string, notes: Entry[] }} Category
+ * @typedef {import('./categories.mjs').CategoryNode} CategoryNode
  */
 
 const LATEST_NOTES = 5;
@@ -24,129 +26,33 @@ const terminalMarkup = `<div id="terminal">
 </div>`;
 
 /**
- * Groups notes by category: known categories first (in config order), then the rest alphabetically.
- * @param {Entry[]} notes - Already sorted newest first; the order is kept inside each group.
- * @returns {Category[]} Non-empty categories only.
+ * Breadcrumb items from the home page down to a category.
+ * @param {CategoryNode[]} tree
+ * @param {string} categoryPath
+ * @param {boolean} linkLast - Whether the last category is a link (true on note pages).
+ * @returns {{ label: string, href?: string }[]} Items for `breadcrumbs`.
  */
-export const groupByCategory = (notes) => {
-  /** @type {Map<string, Entry[]>} */
-  const groups = new Map();
-  for (const note of notes) {
-    const slug = note.category ?? '';
-    groups.set(slug, [...(groups.get(slug) ?? []), note]);
-  }
-  const known = Object.keys(CATEGORY_NAMES);
-  /**
-   * @param {string} slug
-   * @returns {number} Position in the configured category order (unknown ones last).
-   */
-  const rank = (/** @type {string} */ slug) => (known.includes(slug) ? known.indexOf(slug) : known.length);
-  return [...groups.keys()]
-    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-    .map((slug) => ({ slug, name: categoryName(slug), notes: groups.get(slug) ?? [] }));
+const notesTrail = (tree, categoryPath, linkLast) => {
+  const trail = categoryTrail(tree, categoryPath);
+  return [
+    { label: UI.home, href: '/' },
+    { label: UI.notes, href: '/notes/' },
+    ...trail.map((node, index) =>
+      index === trail.length - 1 && !linkLast
+        ? { label: node.title }
+        : { label: node.title, href: categoryHref(node.path) },
+    ),
+  ];
 };
 
 /**
- * Renders a `<time>` element.
- * @param {string} date - ISO date.
- * @returns {string} HTML.
- */
-const time = (date) => `<time datetime="${date}">${date}</time>`;
-
-/**
- * Renders tags as a list of chips.
- * @param {string[]} tags
- * @returns {string} HTML ('' when there are no tags).
- */
-const tagList = (tags) =>
-  tags.length ? `<ul class="tags">${tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join('')}</ul>` : '';
-
-/**
- * Renders a notes listing as a `<ul>` (date, title, description).
- * @param {Entry[]} notes
- * @returns {string} HTML (an empty-state paragraph when there are no notes).
- */
-const noteList = (notes) =>
-  notes.length
-    ? `<ul class="note-list">\n${notes
-        .map(
-          (note) =>
-            `<li><a href="${escapeHtml(note.path)}"><span class="note-list-title">${escapeHtml(note.title)}</span>${
-              note.description ? `<span class="note-list-desc">${escapeHtml(note.description)}</span>` : ''
-            }</a>${time(note.date)}</li>`,
-        )
-        .join('\n')}\n</ul>`
-    : `<p class="empty">${UI.emptyList}</p>`;
-
-/**
- * Renders one window button.
- * @param {string} action - Value of `data-window-action`.
- * @param {string} label - Accessible name.
- * @param {string} glyph - SVG shapes on an 18x18 canvas.
- * @returns {string} HTML.
- */
-const windowControl = (action, label, glyph) =>
-  `<button type="button" class="window-control" data-window-action="${action}" aria-label="${label}"><svg viewBox="0 0 18 18" aria-hidden="true">${glyph}</svg></button>`;
-
-/** Linux Mint (Mint-Y) window buttons; they move nothing, the robot comments on clicks (`js/site.js`). */
-const windowControls = `<span class="window-controls">${windowControl('minimize', UI.windowMinimize, '<path d="M5 12.5h8"/>')}${windowControl('maximize', UI.windowMaximize, '<path d="M5.5 5.5h7v7h-7z"/>')}${windowControl('close', UI.windowClose, '<circle cx="9" cy="9" r="9"/><path class="window-close" d="m6 6 6 6m0-6-6 6"/>')}</span>`;
-
-/**
- * Renders a terminal-style window frame.
- * @param {string} title - Text in the title bar.
- * @param {string} content - Inner HTML.
- * @param {{ className?: string, controls?: boolean }} [options] - Extra classes; `controls` adds the window buttons.
- * @returns {string} HTML.
- */
-const windowFrame = (title, content, { className = '', controls = false } = {}) =>
-  `<div class="window ${className}"><div class="window-bar"><span class="window-title">${escapeHtml(title)}</span>${controls ? windowControls : ''}</div><div class="window-body">${content}</div></div>`;
-
-/**
- * Renders the breadcrumb trail; the last item is the current page and not a link.
- * @param {{ label: string, href?: string }[]} items
- * @returns {string} HTML.
- */
-const breadcrumbs = (items) =>
-  `<nav class="breadcrumbs" aria-label="Breadcrumbs"><ol>${items
-    .map((item) =>
-      item.href
-        ? `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`
-        : `<li aria-current="page">${escapeHtml(item.label)}</li>`,
-    )
-    .join('')}</ol></nav>`;
-
-/**
- * Renders the left-hand section tree: categories with their notes, current note highlighted.
- * @param {Category[]} categories
- * @param {string} currentPath - Site path of the page being rendered.
- * @returns {string} HTML.
- */
-const sectionTree = (categories, currentPath) =>
-  `<aside class="tree" aria-label="${UI.sections}"><ul>${categories
-    .map(
-      (category) =>
-        `<li><a class="tree-category" href="/notes/${escapeHtml(category.slug)}/">${escapeHtml(category.name)}</a><ul>${category.notes
-          .map(
-            (note) =>
-              `<li><a href="${escapeHtml(note.path)}"${note.path === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(note.title)}</a></li>`,
-          )
-          .join('')}</ul></li>`,
-    )
-    .join('')}</ul></aside>`;
-
-/**
  * Renders the home page: hero (avatar slot + terminal window), category cards, latest notes.
+ * @param {CategoryNode[]} tree
  * @param {Entry[]} notes - All notes, newest first.
  * @returns {string} Full HTML document.
  */
-export const homePage = (notes) => {
-  const cards = groupByCategory(notes)
-    .map(
-      (category) =>
-        `<li><a class="card" href="/notes/${escapeHtml(category.slug)}/"><span class="card-title">${escapeHtml(category.name)}</span><span class="card-meta">${category.notes.length} ${plural(category.notes.length, UI.notesCount)}</span></a></li>`,
-    )
-    .join('');
-  return renderPage({
+export const homePage = (tree, notes) =>
+  renderPage({
     title: UI.tagline,
     path: '/',
     terminal: true,
@@ -159,26 +65,23 @@ ${windowFrame(UI.terminalTitle, terminalMarkup, { className: 'hero-terminal', co
 </section>
 <section class="section">
 <h2>${UI.categories}</h2>
-<ul class="cards">${cards}</ul>
+${cardGrid(tree, [])}
 </section>
 <section class="section">
-<h2>${UI.latestNotes}</h2>
+<div class="section-head"><h2>${UI.latestNotes}</h2><a href="/notes/">${UI.allNotes} →</a></div>
 ${noteList(notes.slice(0, LATEST_NOTES))}
-<p><a href="/notes/">${UI.allNotes} →</a></p>
 </section>`,
   });
-};
 
 /**
- * Renders the page for one note: section tree, breadcrumbs, text, table of contents, discussion link.
+ * Renders the page for one note: section tree, breadcrumbs, text, table of contents, pager, discussion link.
  * @param {Entry} note
- * @param {Entry[]} allNotes - Every note, for the section tree.
+ * @param {CategoryNode[]} tree - The whole category tree, for the section tree and the pager.
  * @param {string|null} threadsUrl - Link to the Threads discussion, if the note was published there.
  * @returns {string} Full HTML document.
  */
-export const notePage = (note, allNotes, threadsUrl) => {
+export const notePage = (note, tree, threadsUrl) => {
   const { html, toc } = renderMarkdown(note.body);
-  const category = note.category ?? '';
   const tocHtml = toc.length
     ? `<aside class="toc-wrap"><details class="toc" open><summary>${UI.toc}</summary><ul>${toc
         .map(
@@ -197,19 +100,15 @@ export const notePage = (note, allNotes, threadsUrl) => {
     type: 'article',
     section: 'notes',
     body: `<div class="note-layout">
-${sectionTree(groupByCategory(allNotes), note.path)}
+${sectionTree(tree, note.path)}
 <article class="note" data-pagefind-body>
-${breadcrumbs([
-  { label: UI.home, href: '/' },
-  { label: UI.notes, href: '/notes/' },
-  { label: categoryName(category), href: `/notes/${category}/` },
-  { label: note.title },
-])}
+${breadcrumbs([...notesTrail(tree, note.category ?? '', true), { label: note.title }])}
 <h1>${escapeHtml(note.title)}</h1>
 <p class="meta">${time(note.date)}${tagList(note.tags)}</p>
 <div class="prose">
 ${html}</div>
 ${discuss}
+${pager(neighbours(flattenTree(tree), note.path))}
 </article>
 ${tocHtml}
 </div>`,
@@ -217,11 +116,12 @@ ${tocHtml}
 };
 
 /**
- * Renders the listing of all notes, grouped by category.
- * @param {Entry[]} notes
+ * Renders the notes overview: root category cards and the list of all notes.
+ * @param {CategoryNode[]} tree
+ * @param {Entry[]} notes - All notes, newest first.
  * @returns {string} Full HTML document.
  */
-export const notesIndexPage = (notes) =>
+export const notesIndexPage = (tree, notes) =>
   renderPage({
     title: UI.notes,
     path: '/notes/',
@@ -229,35 +129,41 @@ export const notesIndexPage = (notes) =>
     body: `<div class="page">
 ${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.notes }])}
 <h1>${UI.notes}</h1>
-${
-  notes.length
-    ? groupByCategory(notes)
-        .map(
-          (category) =>
-            `<section class="section"><h2><a href="/notes/${escapeHtml(category.slug)}/">${escapeHtml(category.name)}</a></h2>${noteList(category.notes)}</section>`,
-        )
-        .join('\n')
-    : `<p class="empty">${UI.emptyList}</p>`
-}
+${cardGrid(tree, [])}
+<section class="section">
+<h2>${UI.allNotes}</h2>
+${noteList(notes)}
+</section>
 </div>`,
   });
 
 /**
- * Renders the listing of notes in one category.
- * @param {Category} category
+ * Renders one category: its description and intro, sub-category cards, note cards, pager.
+ * @param {CategoryNode} category
+ * @param {CategoryNode[]} tree - The whole category tree.
  * @returns {string} Full HTML document.
  */
-export const categoryPage = (category) =>
-  renderPage({
-    title: category.name,
-    path: `/notes/${category.slug}/`,
+export const categoryPage = (category, tree) => {
+  const path = categoryHref(category.path);
+  const intro = category.intro ? `<div class="prose">${renderMarkdown(category.intro).html}</div>` : '';
+  return renderPage({
+    title: category.title,
+    description: category.description,
+    path,
     section: 'notes',
-    body: `<div class="page">
-${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.notes, href: '/notes/' }, { label: category.name }])}
-<h1>${escapeHtml(category.name)}</h1>
-${noteList(category.notes)}
+    body: `<div class="category-layout">
+${sectionTree(tree, path)}
+<div class="category">
+${breadcrumbs(notesTrail(tree, category.path, false))}
+<h1><span aria-hidden="true">${escapeHtml(category.icon)}</span> ${escapeHtml(category.title)}</h1>
+${category.description ? `<p class="lead">${escapeHtml(category.description)}</p>` : ''}
+${intro}
+${cardGrid(category.children, category.notes, { wide: true })}
+${pager(neighbours(flattenTree(tree), path))}
+</div>
 </div>`,
   });
+};
 
 /**
  * Renders the bookmarks feed: one terminal-window card per bookmark with the author's comment.

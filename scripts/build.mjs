@@ -8,18 +8,10 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCategoryTree, categoryHref, findCategory } from './lib/categories.mjs';
 import { loadContent } from './lib/content.mjs';
 import { iconUrls, versionIconLinks } from './lib/icon-versions.mjs';
-import {
-  bookmarksPage,
-  categoryPage,
-  groupByCategory,
-  homePage,
-  notePage,
-  notFoundPage,
-  notesIndexPage,
-} from './lib/pages.mjs';
-import { categoryName } from './lib/strings.mjs';
+import { bookmarksPage, categoryPage, homePage, notePage, notFoundPage, notesIndexPage } from './lib/pages.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -54,7 +46,8 @@ const readThreadsLedger = (contentDir) => {
  * @returns {{ notes: number, bookmarks: number }} How many entries were rendered.
  */
 export const build = ({ contentDir, outDir, staticDir }) => {
-  const { notes, bookmarks } = loadContent(contentDir);
+  const { notes, bookmarks, categories } = loadContent(contentDir);
+  const tree = buildCategoryTree(notes, categories);
   const ledger = readThreadsLedger(contentDir);
 
   rmSync(outDir, { recursive: true, force: true });
@@ -68,7 +61,7 @@ export const build = ({ contentDir, outDir, staticDir }) => {
   const writePage = (sitePath, html) => writeFile(outDir, join(sitePath, 'index.html'), html, icons);
 
   for (const note of notes) {
-    writePage(note.path, notePage(note, notes, ledger[`${note.category}/${note.slug}`]?.url ?? null));
+    writePage(note.path, notePage(note, tree, ledger[`${note.category}/${note.slug}`]?.url ?? null));
     // Images (and any other non-Markdown file) live next to the note.
     for (const item of readdirSync(note.dir, { withFileTypes: true })) {
       if (item.isFile() && !item.name.endsWith('.md')) {
@@ -76,9 +69,18 @@ export const build = ({ contentDir, outDir, staticDir }) => {
       }
     }
   }
-  writePage('/', homePage(notes));
-  writePage('/notes/', notesIndexPage(notes));
-  for (const category of groupByCategory(notes)) writePage(`/notes/${category.slug}/`, categoryPage(category));
+  writePage('/', homePage(tree, notes));
+  writePage('/notes/', notesIndexPage(tree, notes));
+  /**
+   * Writes the page of a category and of everything below it.
+   * @param {import('./lib/categories.mjs').CategoryNode} node
+   * @returns {void}
+   */
+  const writeCategory = (node) => {
+    writePage(categoryHref(node.path), categoryPage(node, tree));
+    node.children.forEach(writeCategory);
+  };
+  tree.forEach(writeCategory);
   writePage('/bookmarks/', bookmarksPage(bookmarks));
   writeFile(outDir, '404.html', notFoundPage(), icons);
   // Read by the terminal's `notes` command.
@@ -86,7 +88,7 @@ export const build = ({ contentDir, outDir, staticDir }) => {
     title,
     path,
     date,
-    categoryName: categoryName(category ?? ''),
+    categoryName: findCategory(tree, category ?? '')?.title ?? category,
   }));
   writeFileSync(join(outDir, 'notes.json'), JSON.stringify({ notes: summaries }));
 

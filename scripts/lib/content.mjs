@@ -1,6 +1,6 @@
 // Reads Markdown content (notes and bookmarks) from `content/` and validates its frontmatter.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { CORE_SCHEMA, load } from 'js-yaml';
 
@@ -10,21 +10,34 @@ export const THREADS_BREAK = '<!-- threads-break -->';
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** File inside a category folder that holds the category's own metadata (title, icon, description, intro). */
+const CATEGORY_FILE = '_index.md';
 
 /**
  * @typedef {object} Entry
  * @property {'note'|'bookmark'} kind
  * @property {string} slug - File name without `.md`.
- * @property {string|null} category - Directory under `notes/` (null for bookmarks).
+ * @property {string|null} category - Directory path under `notes/`, e.g. `ham` or `ham/gsm` (null for bookmarks).
  * @property {string} path - Site path with leading and trailing slash.
  * @property {string} dir - Source directory (images live next to the note).
  * @property {string} title
  * @property {string} date - ISO `YYYY-MM-DD`.
  * @property {string[]} tags
  * @property {string} description
+ * @property {string|null} icon - Emoji shown on cards (notes only; the default lives in `strings.mjs`).
  * @property {string|null} url - Original link (bookmarks only).
  * @property {boolean} threads - False when the note must not be published to Threads.
  * @property {string} body - Raw Markdown without frontmatter.
+ */
+
+/**
+ * @typedef {object} CategoryMeta
+ * @property {string} path - Directory path under `notes/`, e.g. `ham/gsm`.
+ * @property {string|null} title - Display name (null: the last path segment is used).
+ * @property {string|null} icon - Emoji.
+ * @property {string} description
+ * @property {number|null} order - Sort key among siblings (null: sorted by title after the ordered ones).
+ * @property {string} intro - Raw Markdown shown on the category page.
  */
 
 /**
@@ -82,6 +95,7 @@ export const buildEntry = (kind, file, category, { data, body }) => {
     date,
     tags: /** @type {string[]} */ (tags),
     description: typeof data.description === 'string' ? data.description.trim() : '',
+    icon: typeof data.icon === 'string' && data.icon.trim() ? data.icon.trim() : null,
     url: typeof url === 'string' ? url : null,
     threads: data.threads !== false,
     body,
@@ -89,14 +103,14 @@ export const buildEntry = (kind, file, category, { data, body }) => {
 };
 
 /**
- * Lists `.md` files directly inside a directory, sorted by name.
+ * Lists `.md` files directly inside a directory, sorted by name (the category file is not a note).
  * @param {string} dir
  * @returns {string[]} Absolute paths; empty if the directory does not exist.
  */
 const listMarkdown = (dir) => {
   try {
     return readdirSync(dir, { withFileTypes: true })
-      .filter((item) => item.isFile() && item.name.endsWith('.md'))
+      .filter((item) => item.isFile() && item.name.endsWith('.md') && item.name !== CATEGORY_FILE)
       .map((item) => join(dir, item.name))
       .sort();
   } catch (error) {
@@ -131,24 +145,73 @@ const newestFirst = (entries) =>
   [...entries].sort((a, b) => b.date.localeCompare(a.date) || a.path.localeCompare(b.path));
 
 /**
- * Loads all published (non-draft) notes and bookmarks.
+ * Reads `_index.md` of a category folder.
+ * @param {string} dir - Absolute path of the category folder.
+ * @param {string} path - Category path, e.g. `ham/gsm`.
+ * @returns {CategoryMeta} Metadata (all fields empty when the file does not exist).
+ */
+const readCategoryMeta = (dir, path) => {
+  const file = join(dir, CATEGORY_FILE);
+  /** @type {CategoryMeta} */
+  const meta = { path, title: null, icon: null, description: '', order: null, intro: '' };
+  if (!existsSync(file)) return meta;
+  const { data, body } = parseDocument(readFileSync(file, 'utf8'));
+  for (const key of ['title', 'icon', 'description']) {
+    if (data[key] !== undefined && typeof data[key] !== 'string') throw new Error(`${file}: "${key}" must be a string`);
+  }
+  if (data.order !== undefined && typeof data.order !== 'number') throw new Error(`${file}: "order" must be a number`);
+  return {
+    path,
+    title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : null,
+    icon: typeof data.icon === 'string' && data.icon.trim() ? data.icon.trim() : null,
+    description: typeof data.description === 'string' ? data.description.trim() : '',
+    order: typeof data.order === 'number' ? data.order : null,
+    intro: body.trim(),
+  };
+};
+
+/**
+ * Loads all published (non-draft) notes and bookmarks, plus category metadata.
  * @param {string} contentDir - Absolute path of `content/`.
- * @returns {{ notes: Entry[], bookmarks: Entry[] }} Entries sorted newest first.
+ * @returns {{ notes: Entry[], bookmarks: Entry[], categories: Record<string, CategoryMeta> }} Entries sorted newest first;
+ *   `categories` has one item per folder under `notes/`, keyed by its path.
  */
 export const loadContent = (contentDir) => {
   /** @type {Entry[]} */
   const notes = [];
   /** @type {Entry[]} */
   const bookmarks = [];
+  /** @type {Record<string, CategoryMeta>} */
+  const categories = {};
 
-  const notesDir = join(contentDir, 'notes');
-  for (const category of listDirs(notesDir)) {
-    if (!SLUG.test(category)) throw new Error(`${join(notesDir, category)}: category must be a lowercase slug`);
-    for (const file of listMarkdown(join(notesDir, category))) {
+  /**
+   * Collects the notes of one category folder and descends into its sub-folders.
+   * @param {string} dir - Absolute path of the folder.
+   * @param {string[]} segments - Category path segments.
+   * @returns {void}
+   */
+  const walk = (dir, segments) => {
+    const category = segments.join('/');
+    categories[category] = readCategoryMeta(dir, category);
+    for (const file of listMarkdown(dir)) {
       const entry = buildEntry('note', file, category, parseDocument(readFileSync(file, 'utf8')));
-      if (entry) notes.push({ ...entry, dir: join(notesDir, category) });
+      if (entry) notes.push({ ...entry, dir });
     }
-  }
+    walkChildren(dir, segments);
+  };
+  /**
+   * Walks the sub-folders of a folder as categories.
+   * @param {string} dir
+   * @param {string[]} segments - Category path segments of `dir` (empty for `notes/`).
+   * @returns {void}
+   */
+  const walkChildren = (dir, segments) => {
+    for (const name of listDirs(dir)) {
+      if (!SLUG.test(name)) throw new Error(`${join(dir, name)}: category must be a lowercase slug`);
+      walk(join(dir, name), [...segments, name]);
+    }
+  };
+  walkChildren(join(contentDir, 'notes'), []);
   for (const file of listMarkdown(join(contentDir, 'bookmarks'))) {
     const entry = buildEntry('bookmark', file, null, parseDocument(readFileSync(file, 'utf8')));
     if (entry) bookmarks.push({ ...entry, dir: join(contentDir, 'bookmarks') });
@@ -158,5 +221,5 @@ export const loadContent = (contentDir) => {
   const duplicate = paths.find((path, index) => paths.indexOf(path) !== index);
   if (duplicate) throw new Error(`Duplicate content path: ${duplicate}`);
 
-  return { notes: newestFirst(notes), bookmarks: newestFirst(bookmarks) };
+  return { notes: newestFirst(notes), bookmarks: newestFirst(bookmarks), categories };
 };

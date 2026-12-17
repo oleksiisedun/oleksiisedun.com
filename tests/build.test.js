@@ -11,7 +11,7 @@ const FIXTURES = new URL('./fixtures/content', import.meta.url).pathname;
 
 test('build turns a note into an HTML page with Open Graph tags', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
-  assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 2, bookmarks: 1 });
+  assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 3, bookmarks: 1 });
 
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
   assert.match(html, /<title>Перша нотатка · ~<\/title>/);
@@ -63,8 +63,12 @@ test('build writes the home page, category pages and a 404 page', () => {
   build({ contentDir: FIXTURES, outDir });
 
   const home = readFileSync(join(outDir, 'index.html'), 'utf8');
-  assert.match(home, /<a class="card" href="\/notes\/ai\/">/);
-  assert.match(home, /1 нотатка/);
+  assert.match(home, /<a class="card" href="\/notes\/ai\/"><span class="card-icon" aria-hidden="true">🤖<\/span>/);
+  assert.match(home, /Нотатки про моделі та агентів/);
+  assert.match(
+    home,
+    /<time datetime="2026-12-10">2026-12-10<\/time><a href="\/notes\/ai\/first-note\/">Перша нотатка<\/a><ul class="tags"><li>ai<\/li>/,
+  );
   assert.match(home, /<h1>An Engineer's Personal Space<\/h1>/);
   assert.match(home, /<meta property="og:site_name" content="oleksiisedun\.com">/);
   for (const label of ['GitHub', 'Email', 'Threads']) {
@@ -73,7 +77,9 @@ test('build writes the home page, category pages and a 404 page', () => {
 
   const category = readFileSync(join(outDir, 'notes/medicine/index.html'), 'utf8');
   assert.match(category, /Новіша нотатка/);
-  assert.doesNotMatch(category, /Перша нотатка/);
+  assert.match(category, /<h1><span aria-hidden="true">🩺<\/span> Медицина<\/h1>/);
+  assert.match(category, /<p class="lead">Здоров’я та препарати<\/p>/);
+  assert.doesNotMatch(category, /class="card" href="\/notes\/ai\/first-note\/"/);
 
   assert.match(readFileSync(join(outDir, '404.html'), 'utf8'), /<h1>404<\/h1>/);
 });
@@ -87,6 +93,29 @@ test('note page has section tree, breadcrumbs, table of contents and a search ma
   assert.match(html, /<a href="#розділ">Розділ<\/a>/);
   assert.match(html, /data-pagefind-body/);
   assert.doesNotMatch(html, /Обговорити в Threads/);
+});
+
+test('nested categories get their own pages, tree groups that open on the current page and a pager', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
+  build({ contentDir: FIXTURES, outDir });
+
+  const parent = readFileSync(join(outDir, 'notes/ai/index.html'), 'utf8');
+  assert.match(parent, /Вступ до розділу <strong>ШІ<\/strong>/);
+  assert.match(parent, /class="card" href="\/notes\/ai\/agents\/"/);
+  assert.match(parent, /class="card" href="\/notes\/ai\/first-note\/"/);
+
+  const child = readFileSync(join(outDir, 'notes/ai/agents/index.html'), 'utf8');
+  assert.match(child, /<li><a href="\/notes\/ai\/">ШІ<\/a><\/li><li aria-current="page">Агенти<\/li>/);
+  assert.match(
+    child,
+    /<details open><summary><a class="tree-category" href="\/notes\/ai\/agents\/" aria-current="page">/,
+  );
+  assert.doesNotMatch(child, /<details open><summary><a class="tree-category" href="\/notes\/medicine\/"/);
+  assert.match(child, /rel="next"/);
+
+  const nested = readFileSync(join(outDir, 'notes/ai/agents/nested/index.html'), 'utf8');
+  assert.match(nested, /rel="prev"><span>Попередня сторінка<\/span><strong>« Агенти<\/strong>/);
+  assert.match(nested, /rel="next"><span>Наступна сторінка<\/span><strong>Перша нотатка »<\/strong>/);
 });
 
 test('note page links to the Threads discussion when the ledger has it', () => {

@@ -9,12 +9,9 @@ export const SITE_NAME = 'oleksiisedun.com';
 // Browser tab title of the home page and the suffix of every other page's title.
 export const TITLE_NAME = '~';
 
-/** Display names for note categories; an unknown category falls back to its slug. */
-export const CATEGORY_NAMES = /** @type {Record<string, string>} */ ({
-  ai: 'ШІ',
-  medicine: 'Медицина',
-  electronics: 'Електроніка',
-});
+/** Icons used when a note or category has no `icon` of its own. */
+export const DEFAULT_NOTE_ICON = '📄';
+export const DEFAULT_CATEGORY_ICON = '📁';
 
 export const UI = {
   lang: 'uk',
@@ -26,6 +23,9 @@ export const UI = {
   categories: 'Категорії',
   latestNotes: 'Останні нотатки',
   allNotes: 'Усі нотатки',
+  prevPage: 'Попередня сторінка',
+  nextPage: 'Наступна сторінка',
+  pager: 'Сторінки',
   sections: 'Розділи',
   toc: 'Зміст',
   menu: 'Меню',
@@ -47,13 +47,6 @@ export const UI = {
   notFoundText: 'Тут нічого немає.',
   notFoundBack: 'На головну',
 };
-
-/**
- * Display name of a category.
- * @param {string} slug
- * @returns {string} Human-readable name.
- */
-export const categoryName = (slug) => CATEGORY_NAMES[slug] ?? slug;
 
 /**
  * Picks the Ukrainian plural form for a count (1 нотатка, 2 нотатки, 5 нотаток).
