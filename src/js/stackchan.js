@@ -84,7 +84,10 @@ export class StackChan {
     this.bubble = /** @type {HTMLElement} */ (host.querySelector('.sc-bubble'));
 
     this.setEmotion(this.restingEmotion);
-    host.addEventListener('click', () => this.say(pickPhrase(STACKCHAN_PHRASES, this.lastPhrase)));
+    host.addEventListener('click', (event) => {
+      if (/** @type {Element} */ (event.target).closest('.sc-bubble')) return;
+      this.say(pickPhrase(STACKCHAN_PHRASES, this.lastPhrase));
+    });
     if (!this.reduced) this.startLiving();
   }
 

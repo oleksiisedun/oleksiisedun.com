@@ -34,7 +34,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 - `src/js/site.js` — client entry on every generated page: theme toggle, burger menu, collapsible TOC, Ctrl K search (Pagefind), creates `StackChan`s (the home one answers the terminal window buttons, which move nothing), boots the terminal on the home page, registers the service worker.
 - `src/js/config.js` — central config: prompt text, tuning constants, contact links, StackChan phrases, and the `COMMANDS` registry.
 - `src/js/terminal.js` — `Terminal` class: input handling, command dispatch, typewriter output, history. Bound to the ids in the hero markup (`#terminal`, `#output`, `#typer`, `#hidden-input`).
-- `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`, `notes`, `contact`) and static-file/unknown-command fallbacks.
+- `src/js/handlers.js` — async handlers for dynamic commands (`analytics`, `trackers`) and static-file/unknown-command fallbacks.
 - `src/js/templates.js` — HTML snippet generators for command output; `src/js/html.js` — `escapeHtml`, shared with the build.
 - The robot is called StackChan in code but shown to visitors as «Синапс» (greeting, aria-label).
 - `src/js/stackchan.js` / `stackchan-emotions.js` / `css/stackchan.css` — the SVG robot (DOM class + pure logic: faces, head pose, phrase picking).
@@ -50,7 +50,7 @@ CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and 
 
 1. Register it in `COMMANDS` in `src/js/config.js` (with a `file` for static `.txt` content, or `null` for a custom handler; built-ins like `clear` are special-cased in `terminal.js` instead).
 2. If static, add the content file under `src/commands/`.
-3. If dynamic, add a handler to `COMMAND_HANDLERS` in `src/js/handlers.js` following the pattern of existing dynamic commands (`analytics`, `trackers`, `notes`, `contact`).
+3. If dynamic, add a handler to `COMMAND_HANDLERS` in `src/js/handlers.js` following the pattern of existing dynamic commands (`analytics`, `trackers`).
 4. Update `src/commands/help.txt` to document the new command.
 
 ## Decision records
@@ -60,5 +60,5 @@ Why things that look wrong are intentional: [docs/decisions/](docs/decisions/) (
 ## Gotchas
 
 - Service worker: nothing to bump by hand — the build injects the shell file list and a content-hashed `CACHE_NAME` into `dist/sw.js`. Icon links in the generated HTML and `manifest.json` get a `?v=<content hash>` (`scripts/lib/icon-versions.mjs`), so link icons as quoted `/icons/…` paths. Anything that should work offline must live under `src/css|js|fonts|icons|commands` (or be `manifest.json`); generated pages are cached at runtime.
-- The terminal's static content lives in `src/commands/*.txt`, which the build copies as-is; `notes.json` is generated and read by the `notes` command.
+- The terminal's static content lives in `src/commands/*.txt`, which the build copies as-is. The terminal also fires a `terminal-command` event on `document` for each submitted line; the home robot reacts to it (`STACKCHAN_COMMAND_REACTIONS` in `config.js`).
 - Colors: raw hex only in the `:root` token blocks of `site.css`; the accent is the single `--accent` token.

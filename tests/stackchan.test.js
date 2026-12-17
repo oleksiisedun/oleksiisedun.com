@@ -1,6 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_TILT_DEG, STACKCHAN_WINDOW_REACTIONS } from '../src/js/config.js';
+import {
+  STACKCHAN_MAX_PAN_X,
+  STACKCHAN_COMMAND_REACTIONS,
+  STACKCHAN_MAX_TILT_DEG,
+  STACKCHAN_WINDOW_REACTIONS,
+} from '../src/js/config.js';
 import { EYE_RADIUS, FACES, faceFor, headPose, lidPoints, pickPhrase } from '../src/js/stackchan-emotions.js';
 
 describe('faceFor', () => {
@@ -62,9 +67,10 @@ describe('pickPhrase', () => {
   });
 });
 
-describe('window button reactions', () => {
+describe('window button and command reactions', () => {
   it('use known emotions and have something to say', () => {
-    for (const { emotion, phrases } of Object.values(STACKCHAN_WINDOW_REACTIONS)) {
+    const all = [...Object.values(STACKCHAN_WINDOW_REACTIONS), ...Object.values(STACKCHAN_COMMAND_REACTIONS)];
+    for (const { emotion, phrases } of all) {
       assert.ok(Object.hasOwn(FACES, emotion), emotion);
       assert.ok(phrases.length > 0);
     }

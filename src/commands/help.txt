@@ -1,9 +1,6 @@
 <span class="section-header">[Help]</span>
 
   <span class="command-token">help</span>          List available commands
-  <span class="command-token">notes</span>         Latest notes
-  <span class="command-token">skills</span>        My skills
-  <span class="command-token">contact</span>       How to reach me
   <span class="command-token">analytics</span>     Site analytics
   <span class="command-token">trackers</span>      Life trackers
   <span class="command-token">clear</span>         Clear the terminal

@@ -1,4 +1,5 @@
 import {
+  COMMAND_EVENT,
   PROMPT_TEXT,
   COMMANDS,
   TYPING_DELAY,
@@ -199,6 +200,10 @@ export class Terminal {
     this.hiddenInput.value = '';
     this.typerSpan.textContent = '';
     this.scrollToBottom();
+
+    document.dispatchEvent(
+      new CustomEvent(COMMAND_EVENT, { detail: { command, known: Object.hasOwn(COMMANDS, command) } }),
+    );
 
     if (command === '') return;
 

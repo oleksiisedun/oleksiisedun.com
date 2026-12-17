@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {
   errorSpan,
   generateAnalyticsTemplate,
-  generateContactTemplate,
-  generateNotesTemplate,
   generateTrackersTemplate,
   generateUnknownCommandTemplate,
   sectionHeader,
@@ -68,7 +66,7 @@ describe('generateTrackersTemplate', () => {
 });
 
 describe('generateUnknownCommandTemplate', () => {
-  const commands = { help: {}, skills: {}, analytics: {}, trackers: {}, clear: {} };
+  const commands = { help: {}, foo: {}, analytics: {}, trackers: {}, clear: {} };
 
   it('names the unknown command and lists every available one', () => {
     const out = plain(generateUnknownCommandTemplate('foo', commands));
@@ -84,31 +82,5 @@ describe('generateUnknownCommandTemplate', () => {
     assert.equal(rows.length, 2);
     assert.equal(rows[0].trim().split(/\s+/).length, 3);
     assert.equal(rows[1].trim().split(/\s+/).length, 2);
-  });
-});
-
-describe('generateNotesTemplate', () => {
-  it('lists dated links with escaped titles and a pointer to all notes', () => {
-    const html = generateNotesTemplate([
-      { title: 'A <b>', path: '/notes/ai/a/', date: '2026-12-12', categoryName: 'ШІ' },
-    ]);
-    assert.match(html, /<a href="\/notes\/ai\/a\/">A &#60;b&#62;<\/a>/);
-    assert.match(plain(html), /2026-12-12 {2}A &#60;b&#62; ШІ/);
-    assert.match(html, /<a href="\/notes\/">/);
-  });
-
-  it('says so when there are no notes', () => {
-    assert.match(plain(generateNotesTemplate([])), /No notes yet\./);
-  });
-});
-
-describe('generateContactTemplate', () => {
-  it('aligns labels and strips mailto: from the visible address', () => {
-    const html = generateContactTemplate([
-      { label: 'GitHub', href: 'https://github.com/x' },
-      { label: 'Email', href: 'mailto:me@example.com' },
-    ]);
-    assert.match(html, /Email {3}<a href="mailto:me@example\.com">me@example\.com<\/a>/);
-    assert.match(html, /GitHub {2}<a href="https:\/\/github\.com\/x">/);
   });
 });

@@ -19,7 +19,7 @@ Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts
 
 ## Architecture
 
-`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons, manifest, service worker template) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json` for the terminal, generates `sw.js` with a content-hashed cache name, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy, `notes` reads `notes.json`). 
+`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons, manifest, service worker template) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, generates `sw.js` with a content-hashed cache name, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
 
 ```mermaid
 graph TD
@@ -36,7 +36,6 @@ graph TD
   Site --> Logo["logo-effect.js\n(logo hover scramble)"]
   Terminal -->|static commands| StaticFiles[("commands/*.txt")]
   Terminal -->|dynamic commands| Handlers["handlers.js"]
-  Handlers -->|notes| NotesJson[("notes.json")]
   Handlers -->|analytics| Worker["worker/worker.js\n(Cloudflare Worker)"]
   Worker -->|proxies| CFAnalytics[("Cloudflare\nAnalytics GraphQL")]
 

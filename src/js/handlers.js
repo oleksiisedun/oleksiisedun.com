@@ -1,10 +1,8 @@
-import { ANALYTICS_ENDPOINT, COMMANDS, CONTACT_LINKS, TRACKERS } from './config.js';
+import { ANALYTICS_ENDPOINT, COMMANDS, TRACKERS } from './config.js';
 import {
   analyticsConnectingTemplate,
   errorSpan,
   generateAnalyticsTemplate,
-  generateContactTemplate,
-  generateNotesTemplate,
   generateTrackersTemplate,
   generateUnknownCommandTemplate,
   valueSpan,
@@ -106,30 +104,6 @@ const handleTrackers = (terminal) => {
   return terminal.appendOutputLine(generateTrackersTemplate(trackers), true);
 };
 
-/** Number of notes the `notes` command lists. */
-const NOTES_SHOWN = 5;
-
-/**
- * Lists the latest notes from the build-generated `/notes.json`.
- * @param {import('./terminal.js').Terminal} terminal - The terminal instance to render output into.
- * @returns {Promise<void>}
- */
-const handleNotes = (terminal) =>
-  fetch('/notes.json')
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    })
-    .then((data) => terminal.appendOutputLine(generateNotesTemplate(data.notes.slice(0, NOTES_SHOWN)), true))
-    .catch((err) => terminal.appendOutputLine(errorSpan(`Could not load notes: ${err.message}`), true));
-
-/**
- * Prints the contact links.
- * @param {import('./terminal.js').Terminal} terminal - The terminal instance to render output into.
- * @returns {Promise<void>}
- */
-const handleContact = (terminal) => terminal.appendOutputLine(generateContactTemplate(CONTACT_LINKS), true);
-
 /**
  * Map of dynamic command names to their async handlers.
  * Each handler renders its output into the given terminal and resolves when done.
@@ -138,8 +112,6 @@ const handleContact = (terminal) => terminal.appendOutputLine(generateContactTem
 export const COMMAND_HANDLERS = {
   analytics: handleAnalytics,
   trackers: handleTrackers,
-  notes: handleNotes,
-  contact: handleContact,
 };
 
 /**

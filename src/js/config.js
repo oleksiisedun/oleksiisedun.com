@@ -1,4 +1,4 @@
-export const PROMPT_TEXT = 'guest@oleksiisedun:~';
+export const PROMPT_TEXT = '~';
 
 // Delay in ms between each typed character in the typewriter output effect; lower = faster
 export const TYPING_DELAY = 5;
@@ -21,7 +21,7 @@ export const TRACKERS = [
 export const ANALYTICS_ENDPOINT = 'https://analytics.oleksiisedun.workers.dev/';
 export const GITHUB_PROFILE_URL = 'https://github.com/oleksiisedun';
 
-/** Contact links, shared by the page footer (build) and the `contact` terminal command. */
+/** Contact links shown in the page footer (build). */
 export const CONTACT_LINKS = [
   { label: 'GitHub', href: GITHUB_PROFILE_URL },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/oleksiisedun/' },
@@ -50,17 +50,51 @@ export const STACKCHAN_PHRASES = [
   'Спробуй команду help у терміналі.',
   'Ctrl K — пошук по нотатках.',
   'Я просто стежу за курсором.',
+  'Я не бот. Ну, майже.',
+  'Тут тихо. Мені подобається.',
+  'Поводь курсором, я подивлюся.',
+  'Клікни на мене ще раз.',
+  'Я живу в цьому екрані.',
 ];
+
+// What the robot says about a command typed in the terminal; `unknown` and `empty` cover the rest.
+export const STACKCHAN_COMMAND_REACTIONS = {
+  help: { emotion: 'happy', phrases: ['Це підказка. Користуйся.', 'Тут усе, що я вмію. Майже.'] },
+  analytics: {
+    emotion: 'doubt',
+    phrases: ['Хтось рахує відвідувачів? Я теж тут.', 'Цифри, цифри... А мене в них порахували?'],
+  },
+  trackers: {
+    emotion: 'happy',
+    phrases: ['Скільки днів без цигарок! Горджуся.', 'Час іде, а ми працюємо.'],
+  },
+  clear: { emotion: 'doubt', phrases: ['Ага, замітаємо сліди.', 'Чисто. Як і не було.'] },
+  unknown: {
+    emotion: 'sad',
+    phrases: ['Такої команди я не знаю.', 'Хм, це що, нова команда?', 'Спробуй help, воно допомагає.'],
+  },
+  empty: { emotion: 'doubt', phrases: ['Порожньо... Введи щось.', 'Ти забув щось написати.'] },
+};
 
 // What the robot answers to the terminal window buttons (the window itself never moves or closes).
 export const STACKCHAN_WINDOW_REACTIONS = {
   minimize: {
     emotion: 'doubt',
-    phrases: ['Згорнути? Він і так маленький.', 'Тоді я нічого не побачу.', 'Ні, хай буде на виду.'],
+    phrases: [
+      'Згорнути? Він і так маленький.',
+      'Тоді я нічого не побачу.',
+      'Ні, хай буде на виду.',
+      'Куди він подінеться, це ж просто сайт.',
+    ],
   },
   maximize: {
     emotion: 'happy',
-    phrases: ['Це вже максимум, далі нікуди.', 'Більшим він не стане, я пробував.', 'Весь екран мій!'],
+    phrases: [
+      'Це вже максимум, далі нікуди.',
+      'Більшим він не стане, я пробував.',
+      'Весь екран мій!',
+      'Хочеш розтягнути? Я теж хотів.',
+    ],
   },
   close: {
     emotion: 'sad',
@@ -68,9 +102,13 @@ export const STACKCHAN_WINDOW_REACTIONS = {
       'Не закривай! Спробуй краще help.',
       'Ой, не треба, тут ще стільки команд.',
       'Термінал не закривається. Я перевіряв.',
+      'Я тут сам залишусь, не треба.',
     ],
   },
 };
+
+// Fired on `document` by the terminal for every submitted line; the robot listens.
+export const COMMAND_EVENT = 'terminal-command';
 
 // Terminal timing
 export const SCROLL_REFLOW_DELAY = 50; // ms, allow DOM reflow before scrolling
@@ -85,9 +123,6 @@ export const MOBILE_KEYBOARD_DELAY = 300; // ms, wait for mobile keyboard animat
 /** @type {Record<string, CommandConfig>} */
 export const COMMANDS = {
   help: { file: 'help.txt', description: 'List available commands' },
-  skills: { file: 'skills.txt', description: 'My skills' },
-  notes: { file: null, description: 'Latest notes' },
-  contact: { file: null, description: 'How to reach me' },
   analytics: { file: null, description: 'Site analytics' },
   trackers: { file: null, description: 'Life trackers' },
   clear: { file: null, description: 'Clear the terminal' },
