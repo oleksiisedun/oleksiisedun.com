@@ -13,11 +13,6 @@
   --sc-size: 11rem;
 }
 
-.stackchan-mini {
-  --sc-size: 2.5rem;
-  flex: none;
-}
-
 .sc {
   display: block;
   width: 100%;
@@ -53,11 +48,6 @@
   transform-box: view-box;
   transform-origin: 100px 92px; /* screen center */
   transition: transform 0.15s ease-out;
-}
-
-/* The canonical dots and line are too thin to read on the header robot, so its face is enlarged. */
-.stackchan-mini .sc-face {
-  scale: 1.7;
 }
 
 .sc-ball,
@@ -100,11 +90,6 @@
 
 [data-blush] .sc-blush {
   opacity: 1;
-}
-
-/* At the header size the enlarged cheeks would fall off the screen. */
-.stackchan-mini .sc-blush {
-  display: none;
 }
 
 .sc-mouth {

@@ -52,10 +52,9 @@ const FONT_PRELOADS = ['latin', 'cyrillic']
 /**
  * Renders the top navigation, search trigger and theme toggle.
  * @param {'notes'|'bookmarks'|null} section - Marks the matching link as current.
- * @param {boolean} mini - Whether to show the small StackChan next to the logo.
  * @returns {string} HTML.
  */
-const header = (section, mini) => {
+const header = (section) => {
   /**
    * @param {'notes'|'bookmarks'} key
    * @returns {string} A nav link, marked current when it matches the section.
@@ -63,7 +62,6 @@ const header = (section, mini) => {
   const link = (key) => `<a href="/${key}/"${section === key ? ' aria-current="page"' : ''}>${UI[key]}</a>`;
   return `<header class="site-header">
 <a class="logo" href="/" aria-label="${SITE_NAME}" data-logo><span class="logo-text">${SITE_NAME}</span></a>
-${mini ? '<div class="stackchan stackchan-mini" data-stackchan></div>' : ''}
 <button class="icon-btn burger" type="button" aria-label="${UI.menu}" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>${ICONS.menu}</button>
 <div class="site-menu" id="site-menu">
 <nav class="site-nav" aria-label="${UI.menu}">${link('notes')}${link('bookmarks')}</nav>
@@ -132,7 +130,7 @@ ${terminal ? TERMINAL_HEAD : ''}
 </head>
 <body>
 <a class="skip-link" href="#main">${UI.skip}</a>
-${header(section, path !== '/')}
+${header(section)}
 <main id="main">
 ${body}
 </main>

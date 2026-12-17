@@ -148,6 +148,6 @@ test('build writes notes.json for the terminal and puts the terminal and StackCh
   }
   assert.doesNotMatch(readFileSync(join(outDir, 'bookmarks/index.html'), 'utf8'), /data-window-action/);
   const note = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.match(note, /stackchan-mini/);
+  assert.doesNotMatch(note, /data-stackchan/);
   assert.doesNotMatch(note, /id="terminal"/);
 });
