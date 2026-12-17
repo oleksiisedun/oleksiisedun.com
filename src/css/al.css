@@ -1,31 +1,31 @@
-/* StackChan: virtual robot, a CSS 3D model built by js/stackchan-model.js. Colors come from the tokens in site.css. */
+/* Al: virtual robot, a CSS 3D model built by js/al-model.js. Colors come from the tokens in site.css. */
 
-.stackchan {
-  --u: calc(var(--sc-size, 10rem) / 200); /* one unit of the model's 200x200 design grid */
+.al {
+  --u: calc(var(--al-size, 10rem) / 200); /* one unit of the model's 200x200 design grid */
 
   position: relative;
-  width: var(--sc-size, 10rem);
+  width: var(--al-size, 10rem);
   aspect-ratio: 1;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.stackchan-hero {
-  --sc-size: 11rem;
+.al-hero {
+  --al-size: 11rem;
 }
 
 /* The camera looks slightly from above and from the side, so the volume reads even when the robot is still. */
-.sc-stage {
+.al-stage {
   position: absolute;
   inset: 0;
-  perspective: calc(var(--sc-size, 10rem) * 6);
+  perspective: calc(var(--al-size, 10rem) * 6);
 }
 
-.sc-scene,
-.sc-yaw,
-.sc-pitch,
-.sc-breathe {
+.al-scene,
+.al-yaw,
+.al-pitch,
+.al-breathe {
   position: absolute;
   top: 0;
   left: 0;
@@ -34,29 +34,29 @@
   transform-style: preserve-3d;
 }
 
-.sc-scene {
+.al-scene {
   top: 47%;
   left: 50%;
   transform: scale(0.82) rotateX(-14deg) rotateY(22deg);
 }
 
 /* The head turns about the vertical axis through the ring and nods about the bottom edge of the head. */
-.sc-yaw {
-  transform: rotateY(calc(var(--sc-yaw, 0) * 1deg));
+.al-yaw {
+  transform: rotateY(calc(var(--al-yaw, 0) * 1deg));
   transition: transform 0.3s ease-out;
 }
 
-.sc-pitch {
-  transform: translateY(calc(var(--pivot) * var(--u))) rotateX(calc(var(--sc-pitch, 0) * -1deg));
+.al-pitch {
+  transform: translateY(calc(var(--pivot) * var(--u))) rotateX(calc(var(--al-pitch, 0) * -1deg));
   transition: transform 0.3s ease-out;
 }
 
-.sc-breathe {
-  animation: sc-breathe 4s ease-in-out infinite;
+.al-breathe {
+  animation: al-breathe 4s ease-in-out infinite;
 }
 
 /* One flat face of the model. `--shade` (percent of black) is the light baked in by the model markup. */
-.sc-poly {
+.al-poly {
   position: absolute;
   top: calc(var(--h) * var(--u) / -2);
   left: calc(var(--w) * var(--u) / -2);
@@ -66,170 +66,171 @@
   backface-visibility: hidden;
 }
 
-.sc-round {
+.al-round {
   border-radius: 50%;
 }
 
-.sc-p-head {
-  --part: var(--sc-shell);
+.al-p-head {
+  --part: var(--al-shell);
 
   border-radius: calc(14 * var(--u));
 }
 
 /* A slice of the head: its edges are painted as bands (light on top, dark at the bottom and on the right),
    so the stack of slices reads as one lit, rounded body. */
-.sc-p-head-slice {
-  --part: var(--sc-shell);
+.al-p-head-slice {
+  --part: var(--al-shell);
 
   border-radius: calc(13 * var(--u));
   background: var(--part);
   box-shadow:
-    inset 0 calc(5 * var(--u)) 0 0 color-mix(in srgb, var(--part), var(--sc-glare) 30%),
+    inset 0 calc(5 * var(--u)) 0 0 color-mix(in srgb, var(--part), var(--al-glare) 30%),
     inset calc(5 * var(--u)) 0 0 0 color-mix(in srgb, var(--part), var(--black) 8%),
     inset calc(-5 * var(--u)) 0 0 0 color-mix(in srgb, var(--part), var(--black) 28%),
     inset 0 calc(-5 * var(--u)) 0 0 color-mix(in srgb, var(--part), var(--black) 38%);
 }
 
-.sc-seam {
-  --part: color-mix(in srgb, var(--sc-shell), var(--black) 30%);
+.al-seam {
+  --part: color-mix(in srgb, var(--al-shell), var(--black) 30%);
 }
 
-.sc-p-hole {
-  --part: color-mix(in srgb, var(--sc-shell), var(--black) 85%);
+.al-p-hole {
+  --part: color-mix(in srgb, var(--al-shell), var(--black) 85%);
 }
 
-.sc-button {
+.al-button {
   border-radius: calc(6 * var(--u));
-}.sc-p-neck {
-  --part: var(--sc-shell-shade);
+}
+.al-p-neck {
+  --part: var(--al-shell-shade);
 }
 
-.sc-p-neck-flat {
-  --part: color-mix(in srgb, var(--sc-shell-shade), var(--black) 35%);
+.al-p-neck-flat {
+  --part: color-mix(in srgb, var(--al-shell-shade), var(--black) 35%);
 }
 
-.sc-p-ring {
-  --part: color-mix(in srgb, var(--sc-body-shade), var(--black) 30%);
+.al-p-ring {
+  --part: color-mix(in srgb, var(--al-body-shade), var(--black) 30%);
 }
 
-.sc-p-ring-top {
-  --part: color-mix(in srgb, var(--sc-body-shade), var(--sc-glare) 10%);
+.al-p-ring-top {
+  --part: color-mix(in srgb, var(--al-body-shade), var(--al-glare) 10%);
 }
 
-.sc-p-slot-tab {
-  --part: var(--sc-body-shade);
+.al-p-slot-tab {
+  --part: var(--al-body-shade);
 }
 
-.sc-p-slot {
-  --part: color-mix(in srgb, var(--sc-body-shade), var(--black) 70%);
+.al-p-slot {
+  --part: color-mix(in srgb, var(--al-body-shade), var(--black) 70%);
 }
 
-.sc-p-plate {
-  --part: var(--sc-body);
+.al-p-plate {
+  --part: var(--al-body);
 }
 
-.sc-p-plate-top {
-  --part: color-mix(in srgb, var(--sc-body), var(--sc-glare) 6%);
+.al-p-plate-top {
+  --part: color-mix(in srgb, var(--al-body), var(--al-glare) 6%);
 }
 
 /* The outer front corner of each foot is cut off at 45 degrees. */
-.sc-chamfer-left {
+.al-chamfer-left {
   clip-path: polygon(0 0, 100% 0, 100% 100%, calc(14 * var(--u)) 100%, 0 calc(100% - 14 * var(--u)));
 }
 
-.sc-chamfer-right {
+.al-chamfer-right {
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14 * var(--u)), calc(100% - 14 * var(--u)) 100%, 0 100%);
 }
 
-.sc {
+.al-art {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.sc-sensor {
-  fill: var(--sc-glare);
+.al-sensor {
+  fill: var(--al-glare);
   opacity: 0.25;
 }
 
 /* The CoreS3 camera below the screen: a lit ring, flanked by the proximity sensor dots. */
-.sc-lens {
+.al-lens {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.2;
 }
 
-.sc-glare {
-  fill: var(--sc-glare);
+.al-glare {
+  fill: var(--al-glare);
   opacity: 0.06;
 }
 
-.sc-shell {
-  fill: var(--sc-shell);
+.al-shell {
+  fill: var(--al-shell);
 }
 
-.sc-glass {
+.al-glass {
   fill: var(--black);
 }
 
-.sc-screen {
-  fill: var(--sc-screen);
+.al-screen {
+  fill: var(--al-screen);
 }
 
-.sc-face {
+.al-face {
   transform-box: view-box;
   transform-origin: 100px 94px; /* screen center */
   transition: transform 0.15s ease-out;
 }
 
-.sc-ball,
-.sc-eye-closed,
-.sc-mouth {
+.al-ball,
+.al-eye-closed,
+.al-mouth {
   fill: var(--accent);
 }
 
 /* Each emotion cuts its own part out of the round eye with the screen color. */
-.sc-cut {
+.al-cut {
   display: none;
-  fill: var(--sc-screen);
+  fill: var(--al-screen);
 }
 
-[data-eye='happy'] .sc-cut-happy,
-[data-eye='sleepy'] .sc-cut-sleepy,
-[data-eye='angry'] .sc-cut-angry,
-[data-eye='sad'] .sc-cut-sad {
+[data-eye='happy'] .al-cut-happy,
+[data-eye='sleepy'] .al-cut-sleepy,
+[data-eye='angry'] .al-cut-angry,
+[data-eye='sad'] .al-cut-sad {
   display: inline;
 }
 
-.sc-eye-closed,
-[data-blink] .sc-ball,
-[data-blink] .sc-cut {
+.al-eye-closed,
+[data-blink] .al-ball,
+[data-blink] .al-cut {
   display: none;
 }
 
-[data-blink] .sc-eye-closed {
+[data-blink] .al-eye-closed {
   display: inline;
 }
 
-.sc-blush {
+.al-blush {
   fill: none;
-  stroke: var(--sc-blush);
+  stroke: var(--al-blush);
   stroke-width: 2;
   stroke-linecap: round;
   opacity: 0;
   transition: opacity 0.2s;
 }
 
-[data-blush] .sc-blush {
+[data-blush] .al-blush {
   opacity: 1;
 }
 
-.sc-mouth {
+.al-mouth {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.sc-bubble {
+.al-bubble {
   position: absolute;
   top: 100%;
   left: 0;
@@ -246,34 +247,34 @@
   line-height: 1.4;
 }
 
-@keyframes sc-breathe {
+@keyframes al-breathe {
   50% {
     translate: 0 calc(-3 * var(--u));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-breathe {
+  .al-breathe {
     animation: none;
   }
 
-  .sc-yaw,
-  .sc-pitch,
-  .sc-face,
-  .sc-blush {
+  .al-yaw,
+  .al-pitch,
+  .al-face,
+  .al-blush {
     transition: none;
   }
 }
 
 /* Beside the big hero robot the bubble goes to the right, so it never covers the name. */
-.stackchan-hero .sc-bubble {
+.al-hero .al-bubble {
   top: 15%;
   left: 100%;
   margin: 0 0 0 0.5rem;
 }
 
 @media (max-width: 56rem) {
-  .stackchan-hero .sc-bubble {
+  .al-hero .al-bubble {
     top: 100%;
     left: 0;
     margin: 0.5rem 0 0;

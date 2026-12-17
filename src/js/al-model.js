@@ -1,19 +1,10 @@
-// Markup of StackChan's CSS 3D model: flat `<i>` faces placed in a `preserve-3d` scene (see css/stackchan.css).
+// Markup of Al's CSS 3D model: flat `<i>` faces placed in a `preserve-3d` scene (see css/al.css).
 // Units are the old 200x200 SVG units (`--u` in CSS); the origin is the center of that square, x is right,
-// y is down and z points at the viewer. The proportions follow the real robot (M5Stack StackChan).
+// y is down and z points at the viewer. The proportions follow the real robot M5Stack makes.
 
-import {
-  EYE_RADIUS,
-  EYES,
-  faceShade,
-  lidPoints,
-  MOUTH,
-  prismFaces,
-  SCREEN,
-  SCREEN_REMAP,
-} from './stackchan-emotions.js';
+import { EYE_RADIUS, EYES, faceShade, lidPoints, MOUTH, prismFaces, SCREEN, SCREEN_REMAP } from './al-emotions.js';
 
-// Measured on the real model (m5stack/StackChan, app/assets/stack_chan_model.glb): the head is 54 x 54 x 61.5 mm
+// Measured on the 3D model M5Stack publishes in its open-source robot repository: the head is 54 x 54 x 61.5 mm
 // and one millimeter is 2.667 units. The head is built from thin rounded slices, so it is solid from any angle.
 const HEAD = { width: 144, height: 144, depth: 164, slice: 4, radius: 13 };
 const REAR_CHAMFER = { depth: 24, height: 24 }; // the lower back edge is cut at an angle
@@ -33,7 +24,7 @@ const u = (value) => `calc(${value} * var(--u))`;
 
 /**
  * One flat, lit face of the model, centered at (x, y, z) and then turned.
- * @param {string} part - Which material it is (a `sc-p-<part>` class gives its color).
+ * @param {string} part - Which material it is (a `al-p-<part>` class gives its color).
  * @param {number} width
  * @param {number} height
  * @param {[number, number, number]} position - Center of the face.
@@ -44,7 +35,7 @@ const u = (value) => `calc(${value} * var(--u))`;
 const face = (part, width, height, [x, y, z], { rx = 0, ry = 0, inner = '', extra = '' } = {}) => {
   const move = `translate3d(${u(x)}, ${u(y)}, ${u(z)})`;
   const style = `--w:${width};--h:${height};--shade:${faceShade(rx, ry).toFixed(1)};transform:${move} rotateX(${rx}deg) rotateY(${ry}deg)`;
-  return `<i class="sc-poly sc-p-${part}${extra && ` ${extra}`}" style="${style}">${inner}</i>`;
+  return `<i class="al-poly al-p-${part}${extra && ` ${extra}`}" style="${style}">${inner}</i>`;
 };
 
 /**
@@ -78,16 +69,16 @@ const prism = (part, radius, top, bottom, skip = () => false) =>
 const eyeMarkup = ({ side, cx, cy, inner }) => {
   const r = EYE_RADIUS;
   const left = cx - r - 0.4;
-  return `<g class="sc-eye sc-eye-${side}">
-<circle class="sc-ball" cx="${cx}" cy="${cy}" r="${r}"/>
-<g class="sc-cut sc-cut-happy">
+  return `<g class="al-eye al-eye-${side}">
+<circle class="al-ball" cx="${cx}" cy="${cy}" r="${r}"/>
+<g class="al-cut al-cut-happy">
 <circle cx="${cx}" cy="${cy}" r="${r / 1.5}"/>
 <rect x="${left}" y="${cy}" width="${r * 2 + 1.6}" height="${r + 0.8}"/>
 </g>
-<rect class="sc-cut sc-cut-sleepy" x="${left}" y="${cy - r - 0.4}" width="${r * 2 + 1.6}" height="${r + 1.2}"/>
-<polygon class="sc-cut sc-cut-angry" points="${lidPoints(cx, cy, inner)}"/>
-<polygon class="sc-cut sc-cut-sad" points="${lidPoints(cx, cy, -inner)}"/>
-<rect class="sc-eye-closed" x="${cx - r}" y="${cy - 0.8}" width="${r * 2}" height="1.6"/>
+<rect class="al-cut al-cut-sleepy" x="${left}" y="${cy - r - 0.4}" width="${r * 2 + 1.6}" height="${r + 1.2}"/>
+<polygon class="al-cut al-cut-angry" points="${lidPoints(cx, cy, inner)}"/>
+<polygon class="al-cut al-cut-sad" points="${lidPoints(cx, cy, -inner)}"/>
+<rect class="al-eye-closed" x="${cx - r}" y="${cy - 0.8}" width="${r * 2}" height="1.6"/>
 </g>`;
 };
 
@@ -96,21 +87,21 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
  * It covers exactly the front face of the head box (viewBox x 28..172, y 22..166).
  * @returns {string} SVG markup.
  */
-const frontMarkup = () => `<svg class="sc" viewBox="28 22 144 144" role="img" aria-label="Ел">
-<rect class="sc-glass" x="32" y="26" width="136" height="134" rx="12"/>
-<rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
+const frontMarkup = () => `<svg class="al-art" viewBox="28 22 144 144" role="img" aria-label="Ел">
+<rect class="al-glass" x="32" y="26" width="136" height="134" rx="12"/>
+<rect class="al-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
 <g transform="${SCREEN_REMAP}">
-<polygon class="sc-glare" points="52,59 94,59 60,129 52,129"/>
+<polygon class="al-glare" points="52,59 94,59 60,129 52,129"/>
 </g>
-<circle class="sc-lens" cx="100" cy="150" r="4"/>
-<circle class="sc-sensor" cx="62.6" cy="148" r="1"/>
-<circle class="sc-sensor" cx="117.5" cy="148" r="1"/>
-<circle class="sc-sensor" cx="124" cy="148" r="1"/>
-<circle class="sc-sensor" cx="137.4" cy="148" r="1"/>
-<g class="sc-face">
+<circle class="al-lens" cx="100" cy="150" r="4"/>
+<circle class="al-sensor" cx="62.6" cy="148" r="1"/>
+<circle class="al-sensor" cx="117.5" cy="148" r="1"/>
+<circle class="al-sensor" cx="124" cy="148" r="1"/>
+<circle class="al-sensor" cx="137.4" cy="148" r="1"/>
+<g class="al-face">
 ${EYES.map(eyeMarkup).join('\n')}
-<path class="sc-blush" transform="${SCREEN_REMAP}" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
-<rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
+<path class="al-blush" transform="${SCREEN_REMAP}" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
+<rect class="al-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
 </g>
 </svg>`;
 
@@ -130,15 +121,15 @@ const headMarkup = () => {
     const fromBack = z + front;
     const cut = fromBack < REAR_CHAMFER.depth ? REAR_CHAMFER.height * (1 - fromBack / REAR_CHAMFER.depth) : 0;
     const sliceHeight = height - cut;
-    const seam = Math.round(SEAM_FROM_FRONT / slice) === k + 1 ? 'sc-seam' : '';
+    const seam = Math.round(SEAM_FROM_FRONT / slice) === k + 1 ? 'al-seam' : '';
     return face('head-slice', width, sliceHeight, [0, -height + sliceHeight / 2, z], { extra: seam });
   });
   const left = -width / 2 - 0.3;
-  const holes = [-35.4, -13, 9].map((z) => face('hole', 13.5, 13.5, [left, -117.6, z], { ry: -90, extra: 'sc-round' }));
-  const button = face('hole', 23, 17, [left, -106.5, 60.8], { ry: -90, extra: 'sc-button' });
+  const holes = [-35.4, -13, 9].map((z) => face('hole', 13.5, 13.5, [left, -117.6, z], { ry: -90, extra: 'al-round' }));
+  const button = face('hole', 23, 17, [left, -106.5, 60.8], { ry: -90, extra: 'al-button' });
   return [
     ...slices,
-    face('head', width, height, [0, -height / 2, front], { inner: frontMarkup(), extra: 'sc-head-front' }),
+    face('head', width, height, [0, -height / 2, front], { inner: frontMarkup(), extra: 'al-head-front' }),
     ...holes,
     button,
   ].join('');
@@ -168,7 +159,7 @@ const ringMarkup = () => {
   const middle = top + 3;
   return (
     prism('ring', radius, top, bottom) +
-    face('ring-top', radius * 2, radius * 2, [0, top, 0], { rx: 90, extra: 'sc-round' }) +
+    face('ring-top', radius * 2, radius * 2, [0, top, 0], { rx: 90, extra: 'al-round' }) +
     face('slot-tab', 11, 4, [0, middle, front]) +
     face('slot', 1.4, 5, [-6, middle, front]) +
     face('slot', 1.4, 5, [6, middle, front])
@@ -189,7 +180,7 @@ const footMarkup = (side) => {
   const cut = chamfer;
   const frontWidth = halfWidth - notch - cut;
   const sideDepth = 2 * halfDepth - cut;
-  const clip = side < 0 ? 'sc-chamfer-left' : 'sc-chamfer-right';
+  const clip = side < 0 ? 'al-chamfer-left' : 'al-chamfer-right';
   return [
     face('plate-top', halfWidth - notch, 2 * halfDepth, [(inner + outer) / 2, top, 0], { rx: 90, extra: clip }),
     face('plate', frontWidth, height, [side * (notch + frontWidth / 2), middleY, halfDepth]),
@@ -217,16 +208,16 @@ const plateMarkup = () => {
 };
 
 /**
- * The whole model. `.sc-yaw` turns about the vertical axis through the ring; `.sc-pitch` nods about the
- * bottom of the head; `.sc-breathe` is the idle motion. Poses come from the `--sc-yaw` and `--sc-pitch` custom
+ * The whole model. `.al-yaw` turns about the vertical axis through the ring; `.al-pitch` nods about the
+ * bottom of the head; `.al-breathe` is the idle motion. Poses come from the `--al-yaw` and `--al-pitch` custom
  * properties on the host.
  * @returns {string} HTML for the host element.
  */
-export const modelMarkup = () => `<div class="sc-stage"><div class="sc-scene">
+export const modelMarkup = () => `<div class="al-stage"><div class="al-scene">
 ${plateMarkup()}
 ${ringMarkup()}
-<div class="sc-yaw">
+<div class="al-yaw">
 ${neckMarkup()}
-<div class="sc-pitch" style="--pivot:${PIVOT_Y}"><div class="sc-breathe">${headMarkup()}</div></div>
+<div class="al-pitch" style="--pivot:${PIVOT_Y}"><div class="al-breathe">${headMarkup()}</div></div>
 </div>
 </div></div>`;

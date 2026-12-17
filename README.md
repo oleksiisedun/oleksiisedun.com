@@ -1,6 +1,6 @@
 # oleksiisedun.com
 
-Personal site: notes and bookmarks written as Markdown, built into a static site, with an interactive terminal and a virtual StackChan robot on the home page.
+Personal site: notes and bookmarks written as Markdown, built into a static site, with an interactive terminal and a virtual Al robot on the home page.
 
 Live at [oleksiisedun.com](https://oleksiisedun.com).
 
@@ -8,7 +8,7 @@ Live at [oleksiisedun.com](https://oleksiisedun.com).
 
 - Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search (Ctrl K), mobile layout
 - Terminal in the hero: `help`, `notes`, `skills`, `contact`, `analytics`, `trackers`, `clear`
-- Bot (the code calls it StackChan, after the open-source robot; visitors know it as "Ел"): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
+- Bot (the code calls it Al; visitors know it as "Ел"): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
 - Site analytics proxied through a Cloudflare Worker
 - Logo hover effect from dead.md: the letters scramble and settle back
 
@@ -18,7 +18,7 @@ Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts
 
 ## Architecture
 
-`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `StackChan` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
+`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `Al` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
 
 ```mermaid
 graph TD
@@ -28,7 +28,7 @@ graph TD
   Build --> Pagefind["Pagefind\nsearch index"]
   Pagefind --> Dist
 
-  Site["site.js\n(theme, menu, search)"] --> StackChan["stackchan.js\n(CSS 3D robot)"]
+  Site["site.js\n(theme, menu, search)"] --> Al["al.js\n(CSS 3D robot)"]
   Site --> Terminal["terminal.js\n(home page only)"]
 
   Site --> Logo["logo-effect.js\n(logo hover scramble)"]
@@ -76,7 +76,7 @@ $ analytics   # live site stats (needs the Worker to be reachable)
 
 ## Credits
 
-StackChan is drawn after the open-source [Stack-chan](https://github.com/stack-chan/stack-chan) robot, and its emotions follow [m5stack-avatar](https://github.com/stack-chan/m5stack-avatar).
+Al is drawn after the open-source [Stack-chan](https://github.com/stack-chan/stack-chan) robot, and its emotions follow [m5stack-avatar](https://github.com/stack-chan/m5stack-avatar).
 
 ## Decision records
 

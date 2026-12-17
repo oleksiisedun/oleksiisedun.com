@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { SCREEN } from '../src/js/stackchan-emotions.js';
+import { SCREEN } from '../src/js/al-emotions.js';
 
 describe('icon.svg', () => {
   it('draws the screen with the same proportions as the robot', () => {

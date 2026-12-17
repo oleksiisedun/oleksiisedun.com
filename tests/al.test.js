@@ -1,11 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  STACKCHAN_MAX_PAN_X,
-  STACKCHAN_COMMAND_REACTIONS,
-  STACKCHAN_MAX_PITCH_DEG,
-  STACKCHAN_MAX_YAW_DEG,
-  STACKCHAN_WINDOW_REACTIONS,
+  AL_MAX_PAN_X,
+  AL_COMMAND_REACTIONS,
+  AL_MAX_PITCH_DEG,
+  AL_MAX_YAW_DEG,
+  AL_WINDOW_REACTIONS,
 } from '../src/js/config.js';
 import {
   EYE_RADIUS,
@@ -16,7 +16,7 @@ import {
   lidPoints,
   pickPhrase,
   prismFaces,
-} from '../src/js/stackchan-emotions.js';
+} from '../src/js/al-emotions.js';
 
 describe('faceFor', () => {
   it('defines the six m5stack-avatar emotions with valid eye shapes', () => {
@@ -53,11 +53,11 @@ describe('headPose', () => {
   });
 
   it('turns and nods proportionally and clamps at the maximum', () => {
-    assert.equal(headPose(250, 0, 500, 400).yaw, STACKCHAN_MAX_YAW_DEG / 2);
+    assert.equal(headPose(250, 0, 500, 400).yaw, AL_MAX_YAW_DEG / 2);
     const far = headPose(-99999, 99999, 500, 400);
-    assert.equal(far.yaw, -STACKCHAN_MAX_YAW_DEG);
-    assert.equal(far.pitch, STACKCHAN_MAX_PITCH_DEG);
-    assert.equal(far.panX, -STACKCHAN_MAX_PAN_X);
+    assert.equal(far.yaw, -AL_MAX_YAW_DEG);
+    assert.equal(far.pitch, AL_MAX_PITCH_DEG);
+    assert.equal(far.panX, -AL_MAX_PAN_X);
     assert.ok(far.panY > 0);
   });
 });
@@ -117,7 +117,7 @@ describe('pickPhrase', () => {
 
 describe('window button and command reactions', () => {
   it('use known emotions and have something to say', () => {
-    const all = [...Object.values(STACKCHAN_WINDOW_REACTIONS), ...Object.values(STACKCHAN_COMMAND_REACTIONS)];
+    const all = [...Object.values(AL_WINDOW_REACTIONS), ...Object.values(AL_COMMAND_REACTIONS)];
     for (const { emotion, phrases } of all) {
       assert.ok(Object.hasOwn(FACES, emotion), emotion);
       assert.ok(phrases.length > 0);

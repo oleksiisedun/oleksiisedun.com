@@ -127,7 +127,7 @@ test('plural picks the Ukrainian form', () => {
   );
 });
 
-test('build writes notes.json for the terminal and puts the terminal and StackChan on the home page', () => {
+test('build writes notes.json for the terminal and puts the terminal and Al on the home page', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
   build({ contentDir: FIXTURES, outDir });
   const { notes } = JSON.parse(readFileSync(join(outDir, 'notes.json'), 'utf8'));
@@ -140,13 +140,13 @@ test('build writes notes.json for the terminal and puts the terminal and StackCh
 
   const home = readFileSync(join(outDir, 'index.html'), 'utf8');
   assert.match(home, /id="terminal"/);
-  assert.match(home, /data-stackchan data-greet/);
+  assert.match(home, /data-al data-greet/);
   assert.match(home, /css\/terminal\.css/);
   for (const action of ['minimize', 'maximize', 'close']) {
     assert.match(home, new RegExp(`data-window-action="${action}" aria-label="`));
   }
   assert.doesNotMatch(readFileSync(join(outDir, 'bookmarks/index.html'), 'utf8'), /data-window-action/);
   const note = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.doesNotMatch(note, /data-stackchan/);
+  assert.doesNotMatch(note, /data-al/);
   assert.doesNotMatch(note, /id="terminal"/);
 });

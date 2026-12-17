@@ -1,27 +1,27 @@
 import {
-  STACKCHAN_BLINK_DURATION,
-  STACKCHAN_BLINK_MAX_INTERVAL,
-  STACKCHAN_BLINK_MIN_INTERVAL,
-  STACKCHAN_BUBBLE_MS,
-  STACKCHAN_IDLE_SLEEP_MS,
-  STACKCHAN_PHRASES,
-  STACKCHAN_TALK_SYLLABLE_MS,
-  STACKCHAN_TALK_SYLLABLES,
+  AL_BLINK_DURATION,
+  AL_BLINK_MAX_INTERVAL,
+  AL_BLINK_MIN_INTERVAL,
+  AL_BUBBLE_MS,
+  AL_IDLE_SLEEP_MS,
+  AL_PHRASES,
+  AL_TALK_SYLLABLE_MS,
+  AL_TALK_SYLLABLES,
 } from './config.js';
-import { faceFor, headPose, pickPhrase } from './stackchan-emotions.js';
-import { modelMarkup } from './stackchan-model.js';
+import { faceFor, headPose, pickPhrase } from './al-emotions.js';
+import { modelMarkup } from './al-model.js';
 
 const SVG = `${modelMarkup()}
-<div class="sc-bubble" role="status" aria-live="polite" hidden></div>`;
+<div class="al-bubble" role="status" aria-live="polite" hidden></div>`;
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
- * A virtual StackChan robot (a CSS 3D model, built by `stackchan-model.js`): looks at the pointer, blinks, shows emotions, speaks, falls asleep.
+ * A virtual Al robot (a CSS 3D model, built by `al-model.js`): looks at the pointer, blinks, shows emotions, speaks, falls asleep.
  * The markup is generated into the host element, which keeps its own `data-mood` as the resting emotion;
  * a host with `data-mood-locked` ignores reactions (used on the 404 page).
  */
-export class StackChan {
+export class Al {
   /**
    * Renders the robot into `host` and starts its behaviors.
    * @param {HTMLElement} host - Element that will contain the robot.
@@ -42,14 +42,14 @@ export class StackChan {
      * @returns {SVGElement} The matching part of the generated markup.
      */
     const part = (selector) => /** @type {SVGElement} */ (host.querySelector(selector));
-    this.face = part('.sc-face');
-    this.mouth = part('.sc-mouth');
-    this.bubble = /** @type {HTMLElement} */ (host.querySelector('.sc-bubble'));
+    this.face = part('.al-face');
+    this.mouth = part('.al-mouth');
+    this.bubble = /** @type {HTMLElement} */ (host.querySelector('.al-bubble'));
 
     this.setEmotion(this.restingEmotion);
     host.addEventListener('click', (event) => {
-      if (/** @type {Element} */ (event.target).closest('.sc-bubble')) return;
-      this.say(pickPhrase(STACKCHAN_PHRASES, this.lastPhrase));
+      if (/** @type {Element} */ (event.target).closest('.al-bubble')) return;
+      this.say(pickPhrase(AL_PHRASES, this.lastPhrase));
     });
     if (!this.reduced) this.startLiving();
   }
@@ -72,7 +72,7 @@ export class StackChan {
    * @param {number} [ms] - How long the bubble stays.
    * @returns {void}
    */
-  say(text, ms = STACKCHAN_BUBBLE_MS) {
+  say(text, ms = AL_BUBBLE_MS) {
     if (!text) return;
     this.lastPhrase = text;
     this.bubble.textContent = text;
@@ -111,8 +111,8 @@ export class StackChan {
     if (this.reduced) return;
     this.mouth.getAnimations().forEach((animation) => animation.cancel());
     this.mouth.animate([{ transform: 'none' }, { transform: 'scale(0.75, 7)' }, { transform: 'none' }], {
-      duration: STACKCHAN_TALK_SYLLABLE_MS,
-      iterations: STACKCHAN_TALK_SYLLABLES,
+      duration: AL_TALK_SYLLABLE_MS,
+      iterations: AL_TALK_SYLLABLES,
     });
   }
 
@@ -165,8 +165,8 @@ export class StackChan {
    * @returns {void}
    */
   setPose(yaw, pitch) {
-    this.host.style.setProperty('--sc-yaw', String(yaw));
-    this.host.style.setProperty('--sc-pitch', String(pitch));
+    this.host.style.setProperty('--al-yaw', String(yaw));
+    this.host.style.setProperty('--al-pitch', String(pitch));
   }
 
   /**
@@ -174,12 +174,11 @@ export class StackChan {
    * @returns {void}
    */
   scheduleBlink() {
-    const wait =
-      STACKCHAN_BLINK_MIN_INTERVAL + Math.random() * (STACKCHAN_BLINK_MAX_INTERVAL - STACKCHAN_BLINK_MIN_INTERVAL);
+    const wait = AL_BLINK_MIN_INTERVAL + Math.random() * (AL_BLINK_MAX_INTERVAL - AL_BLINK_MIN_INTERVAL);
     this.timers.blink = window.setTimeout(() => {
       if (!this.asleep) {
         this.face.toggleAttribute('data-blink', true);
-        setTimeout(() => this.face.removeAttribute('data-blink'), STACKCHAN_BLINK_DURATION);
+        setTimeout(() => this.face.removeAttribute('data-blink'), AL_BLINK_DURATION);
       }
       this.scheduleBlink();
     }, wait);
@@ -191,7 +190,7 @@ export class StackChan {
    */
   resetIdleTimer() {
     clearTimeout(this.timers.idle);
-    this.timers.idle = window.setTimeout(() => this.sleep(), STACKCHAN_IDLE_SLEEP_MS);
+    this.timers.idle = window.setTimeout(() => this.sleep(), AL_IDLE_SLEEP_MS);
   }
 
   /**

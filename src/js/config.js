@@ -47,21 +47,21 @@ export const LOGO_HOVER_DELAY_MS = 500;
 export const LOGO_SCRAMBLE_INTERVAL_MS = 50;
 export const LOGO_SCRAMBLE_ITERATIONS = 8;
 
-// StackChan avatar tuning
+// Al avatar tuning
 // The real robot has two servos: the head turns left-right (yaw) and nods (pitch); it never rolls sideways.
-export const STACKCHAN_MAX_YAW_DEG = 30;
-export const STACKCHAN_MAX_PITCH_DEG = 8;
-export const STACKCHAN_MAX_PAN_X = 4; // gaze shift of the face on the screen, px in the 200x200 SVG space
-export const STACKCHAN_MAX_PAN_Y = 4;
-export const STACKCHAN_BLINK_DURATION = 160; // ms
-export const STACKCHAN_BLINK_MIN_INTERVAL = 2500;
-export const STACKCHAN_BLINK_MAX_INTERVAL = 5500;
-export const STACKCHAN_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
-export const STACKCHAN_BUBBLE_MS = 3500;
-export const STACKCHAN_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
-export const STACKCHAN_TALK_SYLLABLES = 4;
-export const STACKCHAN_GREETING = 'Привіт! Я Ел.';
-export const STACKCHAN_PHRASES = [
+export const AL_MAX_YAW_DEG = 30;
+export const AL_MAX_PITCH_DEG = 8;
+export const AL_MAX_PAN_X = 4; // gaze shift of the face on the screen, px in the 200x200 SVG space
+export const AL_MAX_PAN_Y = 4;
+export const AL_BLINK_DURATION = 160; // ms
+export const AL_BLINK_MIN_INTERVAL = 2500;
+export const AL_BLINK_MAX_INTERVAL = 5500;
+export const AL_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
+export const AL_BUBBLE_MS = 3500;
+export const AL_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
+export const AL_TALK_SYLLABLES = 4;
+export const AL_GREETING = 'Привіт! Я Ел.';
+export const AL_PHRASES = [
   'Хочеш щось почитати?',
   'Спробуй команду help у терміналі.',
   'Ctrl K — пошук по нотатках.',
@@ -74,7 +74,7 @@ export const STACKCHAN_PHRASES = [
 ];
 
 // What the robot says about a command typed in the terminal; `unknown` and `empty` cover the rest.
-export const STACKCHAN_COMMAND_REACTIONS = {
+export const AL_COMMAND_REACTIONS = {
   help: { emotion: 'happy', phrases: ['Це підказка. Користуйся.', 'Тут усе, що я вмію. Майже.'] },
   analytics: {
     emotion: 'doubt',
@@ -93,7 +93,7 @@ export const STACKCHAN_COMMAND_REACTIONS = {
 };
 
 // What the robot answers to the terminal window buttons (the window itself never moves or closes).
-export const STACKCHAN_WINDOW_REACTIONS = {
+export const AL_WINDOW_REACTIONS = {
   minimize: {
     emotion: 'doubt',
     phrases: [

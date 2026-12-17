@@ -1,7 +1,7 @@
-// Pure StackChan logic (no DOM): face per emotion, face geometry, head pose from pointer offset, phrase picking.
+// Pure Al logic (no DOM): face per emotion, face geometry, head pose from pointer offset, phrase picking.
 // The emotion set and the face itself mirror m5stack-avatar (MIT, https://github.com/stack-chan/m5stack-avatar).
 
-import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_PAN_Y, STACKCHAN_MAX_PITCH_DEG, STACKCHAN_MAX_YAW_DEG } from './config.js';
+import { AL_MAX_PAN_X, AL_MAX_PAN_Y, AL_MAX_PITCH_DEG, AL_MAX_YAW_DEG } from './config.js';
 
 /** @typedef {'round'|'happy'|'sleepy'|'angry'|'sad'} EyeShape */
 
@@ -77,10 +77,10 @@ export const headPose = (dx, dy, halfWidth, halfHeight) => {
   const x = clamp(dx / halfWidth, 1);
   const y = clamp(dy / halfHeight, 1);
   return {
-    yaw: x * STACKCHAN_MAX_YAW_DEG,
-    pitch: y * STACKCHAN_MAX_PITCH_DEG,
-    panX: x * STACKCHAN_MAX_PAN_X,
-    panY: y * STACKCHAN_MAX_PAN_Y,
+    yaw: x * AL_MAX_YAW_DEG,
+    pitch: y * AL_MAX_PITCH_DEG,
+    panX: x * AL_MAX_PAN_X,
+    panY: y * AL_MAX_PAN_Y,
   };
 };
 

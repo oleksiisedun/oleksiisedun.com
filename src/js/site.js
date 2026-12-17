@@ -1,16 +1,11 @@
 // Client behavior for the generated pages: theme toggle, mobile menu, collapsible table of contents, search,
-// the StackChan avatar and (on the home page) the terminal.
+// the Al avatar and (on the home page) the terminal.
 
-import {
-  COMMAND_EVENT,
-  STACKCHAN_COMMAND_REACTIONS,
-  STACKCHAN_GREETING,
-  STACKCHAN_WINDOW_REACTIONS,
-} from './config.js';
+import { COMMAND_EVENT, AL_COMMAND_REACTIONS, AL_GREETING, AL_WINDOW_REACTIONS } from './config.js';
 import { initLogoEffect } from './logo-effect.js';
 import { removeLegacyServiceWorker } from './legacy-sw-cleanup.js';
-import { pickPhrase } from './stackchan-emotions.js';
-import { StackChan } from './stackchan.js';
+import { pickPhrase } from './al-emotions.js';
+import { Al } from './al.js';
 
 const MOBILE_QUERY = '(max-width: 56rem)';
 const SEARCH_DEBOUNCE_MS = 150;
@@ -151,14 +146,14 @@ const initSearch = () => {
 
 /**
  * Lets the robot comment on clicks on the terminal window buttons.
- * @param {StackChan} robot
+ * @param {Al} robot
  * @returns {void}
  */
 const initWindowControls = (robot) => {
   document.querySelectorAll('[data-window-action]').forEach((button) => {
-    const action = /** @type {keyof typeof STACKCHAN_WINDOW_REACTIONS} */ (button.getAttribute('data-window-action'));
+    const action = /** @type {keyof typeof AL_WINDOW_REACTIONS} */ (button.getAttribute('data-window-action'));
     button.addEventListener('click', () => {
-      const { emotion, phrases } = STACKCHAN_WINDOW_REACTIONS[action];
+      const { emotion, phrases } = AL_WINDOW_REACTIONS[action];
       robot.react(emotion, pickPhrase(phrases, robot.lastPhrase));
     });
   });
@@ -166,27 +161,27 @@ const initWindowControls = (robot) => {
 
 /**
  * Lets the robot comment on commands typed in the terminal.
- * @param {StackChan} robot
+ * @param {Al} robot
  * @returns {void}
  */
 const initCommandReactions = (robot) => {
   document.addEventListener(COMMAND_EVENT, (event) => {
     const { command, known } = /** @type {CustomEvent<{ command: string, known: boolean }>} */ (event).detail;
     const key = command === '' ? 'empty' : known ? command : 'unknown';
-    const reaction = STACKCHAN_COMMAND_REACTIONS[/** @type {keyof typeof STACKCHAN_COMMAND_REACTIONS} */ (key)];
+    const reaction = AL_COMMAND_REACTIONS[/** @type {keyof typeof AL_COMMAND_REACTIONS} */ (key)];
     if (reaction) robot.react(reaction.emotion, pickPhrase(reaction.phrases, robot.lastPhrase));
   });
 };
 
 /**
- * Creates the StackChan robots, greets from the hero one, and boots the terminal if the page has one.
+ * Creates the Al robots, greets from the hero one, and boots the terminal if the page has one.
  * @returns {void}
  */
 const initAvatarAndTerminal = () => {
-  document.querySelectorAll('[data-stackchan]').forEach((host) => {
-    const robot = new StackChan(/** @type {HTMLElement} */ (host));
+  document.querySelectorAll('[data-al]').forEach((host) => {
+    const robot = new Al(/** @type {HTMLElement} */ (host));
     if (host.hasAttribute('data-greet')) {
-      robot.say(STACKCHAN_GREETING);
+      robot.say(AL_GREETING);
       initWindowControls(robot);
       initCommandReactions(robot);
     }

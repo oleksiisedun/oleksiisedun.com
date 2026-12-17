@@ -152,7 +152,7 @@ export const homePage = (notes) => {
     terminal: true,
     body: `<section class="hero">
 <div class="hero-intro">
-<div class="stackchan stackchan-hero" data-stackchan data-greet></div>
+<div class="al al-hero" data-al data-greet></div>
 <h1>${UI.tagline}</h1>
 </div>
 ${windowFrame(UI.terminalTitle, terminalMarkup, { className: 'hero-terminal', controls: true })}
@@ -302,7 +302,7 @@ export const notFoundPage = () =>
     title: UI.notFoundTitle,
     path: '/404.html',
     body: `<div class="page not-found">
-<div class="stackchan stackchan-hero" data-stackchan data-mood="sad" data-mood-locked></div>
+<div class="al al-hero" data-al data-mood="sad" data-mood-locked></div>
 <h1>404</h1>
 <p>${UI.notFoundText}</p>
 <p><a class="btn" href="/">${UI.notFoundBack}</a></p>

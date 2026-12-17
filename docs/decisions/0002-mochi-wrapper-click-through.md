@@ -1,6 +1,6 @@
 # 0002. `.mochi-wrapper` is click-through; `.mochi-head` opts back in
 
-Status: superseded — Mochi and its status bar were removed in the redesign (stage 3); StackChan lives in the page flow and needs no click-through wrapper.
+Status: superseded — Mochi and its status bar were removed in the redesign (stage 3); Al lives in the page flow and needs no click-through wrapper.
 
 ## Context
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Front view of the 3D StackChan (src/js/stackchan-model.js): same grid units, dark-theme colors, an empty screen
-       with the real 4:3 proportions (SCREEN in src/js/stackchan-emotions.js); transparent background. -->
+  <!-- Front view of the 3D Al (src/js/al-model.js): same grid units, dark-theme colors, an empty screen
+       with the real 4:3 proportions (SCREEN in src/js/al-emotions.js); transparent background. -->
   <g transform="translate(1 15) scale(2.55)">
     <rect x="43" y="140" width="114" height="17" fill="#c8c4be"/>
     <rect x="38" y="157" width="124" height="6.5" rx="2" fill="#262524"/>

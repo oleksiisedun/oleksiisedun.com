@@ -122,7 +122,7 @@ export const renderPage = ({
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 ${FONT_PRELOADS}
 <link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/stackchan.css">
+<link rel="stylesheet" href="/css/al.css">
 ${terminal ? TERMINAL_HEAD : ''}
 <script>${THEME_BOOT}</script>
 <script type="module" src="/js/site.js"></script>
