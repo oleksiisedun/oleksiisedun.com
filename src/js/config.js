@@ -60,7 +60,7 @@ export const STACKCHAN_IDLE_SLEEP_MS = 45_000; // no input for this long -> fall
 export const STACKCHAN_BUBBLE_MS = 3500;
 export const STACKCHAN_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
 export const STACKCHAN_TALK_SYLLABLES = 4;
-export const STACKCHAN_GREETING = 'Привіт! Я Синапс.';
+export const STACKCHAN_GREETING = 'Привіт! Я Ел.';
 export const STACKCHAN_PHRASES = [
   'Хочеш щось почитати?',
   'Спробуй команду help у терміналі.',

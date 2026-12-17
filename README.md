@@ -8,7 +8,7 @@ Live at [oleksiisedun.com](https://oleksiisedun.com).
 
 - Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search (Ctrl K), mobile layout
 - Terminal in the hero: `help`, `notes`, `skills`, `contact`, `analytics`, `trackers`, `clear`
-- Bot (the code calls it StackChan, after the open-source robot; visitors know it as "Синапс"): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
+- Bot (the code calls it StackChan, after the open-source robot; visitors know it as "Ел"): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks and falls asleep
 - Site analytics proxied through a Cloudflare Worker
 - Logo hover effect from dead.md: the letters scramble and settle back
 

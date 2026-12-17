@@ -96,7 +96,7 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
  * It covers exactly the front face of the head box (viewBox x 28..172, y 22..166).
  * @returns {string} SVG markup.
  */
-const frontMarkup = () => `<svg class="sc" viewBox="28 22 144 144" role="img" aria-label="Синапс">
+const frontMarkup = () => `<svg class="sc" viewBox="28 22 144 144" role="img" aria-label="Ел">
 <rect class="sc-glass" x="32" y="26" width="136" height="134" rx="12"/>
 <rect class="sc-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
 <g transform="${SCREEN_REMAP}">
