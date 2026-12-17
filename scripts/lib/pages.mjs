@@ -2,7 +2,7 @@
 
 import { renderPage } from './layout.mjs';
 import { escapeHtml, renderMarkdown } from './render.mjs';
-import { AUTHOR, CATEGORY_NAMES, UI, categoryName, plural } from './strings.mjs';
+import { CATEGORY_NAMES, UI, categoryName, plural } from './strings.mjs';
 
 /**
  * @typedef {import('./content.mjs').Entry} Entry
@@ -147,14 +147,13 @@ export const homePage = (notes) => {
     )
     .join('');
   return renderPage({
-    title: AUTHOR,
+    title: UI.tagline,
     path: '/',
     terminal: true,
     body: `<section class="hero">
 <div class="hero-intro">
 <div class="stackchan stackchan-hero" data-stackchan data-greet></div>
-<h1>${AUTHOR}</h1>
-<p>${UI.tagline}</p>
+<h1>${UI.tagline}</h1>
 </div>
 ${windowFrame(UI.terminalTitle, terminalMarkup, { className: 'hero-terminal', controls: true })}
 </section>
