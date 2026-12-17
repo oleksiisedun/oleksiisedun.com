@@ -24,24 +24,33 @@
   fill: var(--sc-body-shade);
 }
 
-.sc-box {
+.sc-foot {
   fill: var(--sc-body);
 }
 
-/* The body's indicator light breathes slowly and dims when the robot falls asleep. */
-.sc-led {
-  fill: var(--accent);
-  animation: sc-led 3s ease-in-out infinite;
-}
-
-.sc:has([data-eye='sleepy']) .sc-led {
-  opacity: 0.3;
-  animation: none;
-}
-
 .sc-shell-shade,
-.sc-button {
+.sc-sensor {
   fill: var(--sc-shell-shade);
+}
+
+/* The CoreS3 camera and proximity sensor below the screen. */
+.sc-lens {
+  fill: var(--black);
+}
+
+.sc-lens-glint {
+  fill: var(--sc-glare);
+  opacity: 0.5;
+}
+
+/* The status LED by the screen lights up while the robot speaks (its bubble is visible), like the real one. */
+.sc-led {
+  fill: var(--sc-shell-shade);
+  transition: fill 0.2s;
+}
+
+.stackchan:has(.sc-bubble:not([hidden])) .sc-led {
+  fill: var(--accent);
 }
 
 .sc-glare {
@@ -135,12 +144,6 @@
   line-height: 1.4;
 }
 
-@keyframes sc-led {
-  50% {
-    opacity: 0.35;
-  }
-}
-
 @keyframes sc-breathe {
   50% {
     translate: 0 -3px;
@@ -148,8 +151,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-head,
-  .sc-led {
+  .sc-head {
     animation: none;
   }
 
