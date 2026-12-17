@@ -120,7 +120,6 @@ export const renderPage = ({
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
 ${FONT_PRELOADS}
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/stackchan.css">

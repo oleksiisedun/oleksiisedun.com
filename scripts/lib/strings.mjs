@@ -4,7 +4,7 @@
 export const SITE_URL = 'https://oleksiisedun.com';
 
 export const AUTHOR = 'Oleksii Sedun';
-/** Site name for link previews (og:site_name) and the PWA. */
+/** Site name for link previews (og:site_name). */
 export const SITE_NAME = 'oleksiisedun.com';
 // Browser tab title of the home page and the suffix of every other page's title.
 export const TITLE_NAME = '~';

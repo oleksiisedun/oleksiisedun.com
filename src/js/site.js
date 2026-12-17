@@ -8,7 +8,7 @@ import {
   STACKCHAN_WINDOW_REACTIONS,
 } from './config.js';
 import { initLogoEffect } from './logo-effect.js';
-import { registerServiceWorker } from './pwa.js';
+import { removeLegacyServiceWorker } from './legacy-sw-cleanup.js';
 import { pickPhrase } from './stackchan-emotions.js';
 import { StackChan } from './stackchan.js';
 
@@ -202,4 +202,4 @@ initMenu();
 initToc();
 initSearch();
 initAvatarAndTerminal();
-registerServiceWorker();
+removeLegacyServiceWorker().catch(() => {});

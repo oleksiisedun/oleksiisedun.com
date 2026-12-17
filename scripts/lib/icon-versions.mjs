@@ -1,4 +1,4 @@
-// Cache busting for icons: browsers keep favicons and PWA icons in caches of their own, so every
+// Cache busting for icons: browsers keep favicons and touch icons in caches of their own, so every
 // link to one carries a hash of the file's contents.
 
 import { createHash } from 'node:crypto';

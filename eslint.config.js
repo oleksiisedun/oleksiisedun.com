@@ -36,7 +36,6 @@ export default [
     },
   },
   { files: ['src/js/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.browser } },
-  { files: ['src/sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   { files: ['worker/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.serviceworker } },
   {
     files: ['scripts/**/*.mjs', 'tests/**/*.js', 'eslint.config.js'],

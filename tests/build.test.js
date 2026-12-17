@@ -49,8 +49,7 @@ test('build copies the static directory first', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'dist-'));
   build({ contentDir: FIXTURES, outDir, staticDir: new URL('../src', import.meta.url).pathname });
   assert.equal(existsSync(join(outDir, 'index.html')), true);
-  assert.equal(existsSync(join(outDir, 'sw.js')), true);
-  for (const file of ['index.html', '404.html', 'manifest.json']) {
+  for (const file of ['index.html', '404.html']) {
     assert.match(readFileSync(join(outDir, file), 'utf8'), /"\/icons\/icon-192\.png\?v=[0-9a-f]{8}"/);
   }
 });

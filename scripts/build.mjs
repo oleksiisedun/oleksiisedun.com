@@ -10,7 +10,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from './lib/content.mjs';
 import { iconUrls, versionIconLinks } from './lib/icon-versions.mjs';
-import { writeServiceWorker } from './lib/service-worker.mjs';
 import {
   bookmarksPage,
   categoryPage,
@@ -61,8 +60,6 @@ export const build = ({ contentDir, outDir, staticDir }) => {
   rmSync(outDir, { recursive: true, force: true });
   if (staticDir) cpSync(staticDir, outDir, { recursive: true });
   const icons = iconUrls(outDir);
-  const manifest = join(outDir, 'manifest.json');
-  if (existsSync(manifest)) writeFile(outDir, 'manifest.json', readFileSync(manifest, 'utf8'), icons);
   /**
    * @param {string} sitePath - Site path ending in `/`, written as `<path>/index.html`.
    * @param {string} html
@@ -92,7 +89,6 @@ export const build = ({ contentDir, outDir, staticDir }) => {
     categoryName: categoryName(category ?? ''),
   }));
   writeFileSync(join(outDir, 'notes.json'), JSON.stringify({ notes: summaries }));
-  if (staticDir) writeServiceWorker(outDir);
 
   return { notes: notes.length, bookmarks: bookmarks.length };
 };
