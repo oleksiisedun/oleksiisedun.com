@@ -95,12 +95,22 @@
   fill: var(--sc-screen);
 }
 
-/* The individual `translate` property keeps breathing independent of the head tilt set from JS. */
+/* The head only breathes here; turning and nodding are drawn from JS (`applyPose` in stackchan.js). */
 .sc-head {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition: transform 0.25s ease-out;
   animation: sc-breathe 4s ease-in-out infinite;
+}
+
+/* The front face turns about the neck axis and nods about the bottom edge of the head. */
+.sc-front,
+.sc-side,
+.sc-neck-panel {
+  transform-box: view-box;
+  transform-origin: 100px 166px;
+}
+
+.sc-side,
+.sc-top {
+  fill: var(--sc-shell-shade);
 }
 
 .sc-face {

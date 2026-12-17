@@ -48,9 +48,13 @@ export const LOGO_SCRAMBLE_INTERVAL_MS = 50;
 export const LOGO_SCRAMBLE_ITERATIONS = 8;
 
 // StackChan avatar tuning
-export const STACKCHAN_MAX_TILT_DEG = 8;
-export const STACKCHAN_MAX_PAN_X = 8; // px in the 200x200 SVG space
-export const STACKCHAN_MAX_PAN_Y = 5;
+// The real robot has two servos: the head turns left-right (yaw) and nods (pitch); it never rolls sideways.
+export const STACKCHAN_MAX_YAW_DEG = 25;
+export const STACKCHAN_MAX_PITCH_DEG = 8;
+export const STACKCHAN_HEAD_DEPTH = 105; // SVG units; how far the side of the head shows when it turns
+export const STACKCHAN_POSE_EASING = 0.18; // share of the remaining distance covered per frame
+export const STACKCHAN_MAX_PAN_X = 4; // gaze shift of the face on the screen, px in the 200x200 SVG space
+export const STACKCHAN_MAX_PAN_Y = 4;
 export const STACKCHAN_BLINK_DURATION = 160; // ms
 export const STACKCHAN_BLINK_MIN_INTERVAL = 2500;
 export const STACKCHAN_BLINK_MAX_INTERVAL = 5500;

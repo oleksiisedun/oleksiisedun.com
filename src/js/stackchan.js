@@ -4,11 +4,22 @@ import {
   STACKCHAN_BLINK_MIN_INTERVAL,
   STACKCHAN_BUBBLE_MS,
   STACKCHAN_IDLE_SLEEP_MS,
+  STACKCHAN_POSE_EASING,
   STACKCHAN_PHRASES,
   STACKCHAN_TALK_SYLLABLE_MS,
   STACKCHAN_TALK_SYLLABLES,
 } from './config.js';
-import { EYE_RADIUS, EYES, faceFor, headPose, lidPoints, MOUTH, pickPhrase, SCREEN } from './stackchan-emotions.js';
+import {
+  EYE_RADIUS,
+  EYES,
+  faceFor,
+  headGeometry,
+  headPose,
+  lidPoints,
+  MOUTH,
+  pickPhrase,
+  SCREEN,
+} from './stackchan-emotions.js';
 
 /**
  * One eye: the round dot, the screen-colored cuts that shape each emotion, and the closed-eye bar.
@@ -32,9 +43,15 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 };
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Синапс">
-<g class="sc-head">
+<defs><clipPath id="sc-neck-clip"><rect x="43" y="162" width="114" height="14"/></clipPath></defs>
+<g class="sc-neck-group" clip-path="url(#sc-neck-clip)">
 <rect class="sc-neck" x="43" y="162" width="114" height="14"/>
 <path class="sc-neck-panel" d="M53 166H147V168L143 172H57L53 168Z"/>
+</g>
+<g class="sc-head">
+<rect class="sc-side" x="100" y="22" width="0" height="144" rx="20"/>
+<g class="sc-front">
+<rect class="sc-top" x="28" y="22" width="144" height="0" rx="20"/>
 <rect class="sc-shell-shade" x="28" y="22" width="144" height="144" rx="20"/>
 <rect class="sc-shell" x="28" y="22" width="144" height="140" rx="20"/>
 <rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
@@ -49,6 +66,7 @@ const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Син
 ${EYES.map(eyeMarkup).join('\n')}
 <path class="sc-blush" d="M54.5 99 l2.4 -5.7 M58.6 99 l2.4 -5.7 M62.6 99 l2.4 -5.7 M134.9 99 l2.4 -5.7 M139 99 l2.4 -5.7 M143.1 99 l2.4 -5.7"/>
 <rect class="sc-mouth" x="${MOUTH.cx - MOUTH.width / 2}" y="${MOUTH.cy - MOUTH.height / 2}" width="${MOUTH.width}" height="${MOUTH.height}"/>
+</g>
 </g>
 </g>
 <g class="sc-body">
@@ -87,6 +105,9 @@ export class StackChan {
     this.reacting = false;
     this.lastPhrase = null;
     this.timers = { blink: 0, idle: 0, bubble: 0 };
+    this.pose = { yaw: 0, pitch: 0 };
+    this.targetPose = { yaw: 0, pitch: 0 };
+    this.poseFrame = 0;
 
     host.innerHTML = SVG;
     /**
@@ -94,7 +115,10 @@ export class StackChan {
      * @returns {SVGElement} The matching part of the generated SVG.
      */
     const part = (selector) => /** @type {SVGElement} */ (host.querySelector(selector));
-    this.head = part('.sc-head');
+    this.front = part('.sc-front');
+    this.side = part('.sc-side');
+    this.top = part('.sc-top');
+    this.neckPanel = part('.sc-neck-panel');
     this.face = part('.sc-face');
     this.mouth = part('.sc-mouth');
     this.bubble = /** @type {HTMLElement} */ (host.querySelector('.sc-bubble'));
@@ -201,14 +225,50 @@ export class StackChan {
   lookAt(clientX, clientY) {
     if (this.asleep) return;
     const rect = this.host.getBoundingClientRect();
-    const { tilt, panX, panY } = headPose(
+    const { yaw, pitch, panX, panY } = headPose(
       clientX - (rect.left + rect.width / 2),
       clientY - (rect.top + rect.height / 2),
       window.innerWidth / 2,
       window.innerHeight / 2,
     );
-    this.head.style.transform = `rotate(${tilt}deg)`;
+    this.targetPose = { yaw, pitch };
+    this.startPoseEasing();
     this.face.style.transform = `translate(${panX}px, ${panY}px)`;
+  }
+
+  /**
+   * Eases the head toward `targetPose` frame by frame (the side strip is geometry, so CSS can't animate it).
+   * @returns {void}
+   */
+  startPoseEasing() {
+    if (this.poseFrame) return;
+    /** One animation frame: moves the pose a step toward the target and redraws. */
+    const step = () => {
+      const { pose, targetPose } = this;
+      pose.yaw += (targetPose.yaw - pose.yaw) * STACKCHAN_POSE_EASING;
+      pose.pitch += (targetPose.pitch - pose.pitch) * STACKCHAN_POSE_EASING;
+      const settled = Math.abs(targetPose.yaw - pose.yaw) < 0.05 && Math.abs(targetPose.pitch - pose.pitch) < 0.05;
+      if (settled) Object.assign(pose, targetPose);
+      this.applyPose();
+      this.poseFrame = settled ? 0 : requestAnimationFrame(step);
+    };
+    this.poseFrame = requestAnimationFrame(step);
+  }
+
+  /**
+   * Draws the head turned and nodded by the current pose.
+   * @returns {void}
+   */
+  applyPose() {
+    const g = headGeometry(this.pose.yaw, this.pose.pitch);
+    const edge = 20; // the strip runs under the front face so only its outer corners show
+    this.front.style.transform = `translate(${g.shiftX}px, 0) scale(${g.scaleX}, ${g.scaleY})`;
+    this.side.style.transform = `scale(1, ${g.scaleY})`;
+    this.side.setAttribute('x', String(g.sideX - (this.pose.yaw < 0 ? edge : 0)));
+    this.side.setAttribute('width', String(g.sideWidth > 0.2 ? g.sideWidth + edge : 0));
+    this.top.setAttribute('y', String(22 - g.topHeight));
+    this.top.setAttribute('height', String(g.topHeight > 0.2 ? g.topHeight + edge : 0));
+    this.neckPanel.style.transform = `translate(${g.neckShift}px, 0) scale(${g.scaleX}, 1)`;
   }
 
   /**
@@ -244,7 +304,8 @@ export class StackChan {
     if (this.locked) return;
     this.asleep = true;
     this.setEmotion('sleepy');
-    this.head.style.transform = 'rotate(0deg)';
+    this.targetPose = { yaw: 0, pitch: 0 };
+    this.startPoseEasing();
     this.face.style.transform = 'translate(0, 0)';
   }
 

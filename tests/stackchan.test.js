@@ -3,10 +3,19 @@ import assert from 'node:assert/strict';
 import {
   STACKCHAN_MAX_PAN_X,
   STACKCHAN_COMMAND_REACTIONS,
-  STACKCHAN_MAX_TILT_DEG,
+  STACKCHAN_MAX_PITCH_DEG,
+  STACKCHAN_MAX_YAW_DEG,
   STACKCHAN_WINDOW_REACTIONS,
 } from '../src/js/config.js';
-import { EYE_RADIUS, FACES, faceFor, headPose, lidPoints, pickPhrase } from '../src/js/stackchan-emotions.js';
+import {
+  EYE_RADIUS,
+  FACES,
+  faceFor,
+  headGeometry,
+  headPose,
+  lidPoints,
+  pickPhrase,
+} from '../src/js/stackchan-emotions.js';
 
 describe('faceFor', () => {
   it('defines the six m5stack-avatar emotions with valid eye shapes', () => {
@@ -39,15 +48,41 @@ describe('lidPoints', () => {
 
 describe('headPose', () => {
   it('is still when the pointer is at the head', () => {
-    assert.deepEqual(headPose(0, 0, 500, 400), { tilt: 0, panX: 0, panY: 0 });
+    assert.deepEqual(headPose(0, 0, 500, 400), { yaw: 0, pitch: 0, panX: 0, panY: 0 });
   });
 
-  it('turns proportionally and clamps at the maximum', () => {
-    assert.equal(headPose(250, 0, 500, 400).tilt, STACKCHAN_MAX_TILT_DEG / 2);
+  it('turns and nods proportionally and clamps at the maximum', () => {
+    assert.equal(headPose(250, 0, 500, 400).yaw, STACKCHAN_MAX_YAW_DEG / 2);
     const far = headPose(-99999, 99999, 500, 400);
-    assert.equal(far.tilt, -STACKCHAN_MAX_TILT_DEG);
+    assert.equal(far.yaw, -STACKCHAN_MAX_YAW_DEG);
+    assert.equal(far.pitch, STACKCHAN_MAX_PITCH_DEG);
     assert.equal(far.panX, -STACKCHAN_MAX_PAN_X);
     assert.ok(far.panY > 0);
+  });
+});
+
+describe('headGeometry', () => {
+  it('shows only the front face when the head faces front', () => {
+    const g = headGeometry(0, 0);
+    assert.equal(g.scaleX, 1);
+    assert.equal(g.shiftX, 0);
+    assert.equal(g.sideWidth, 0);
+    assert.equal(g.topHeight, 0);
+  });
+
+  it('narrows the front face and shows the side it turns away from', () => {
+    const right = headGeometry(30, 0);
+    assert.ok(right.scaleX < 1 && right.shiftX > 0);
+    assert.ok(right.sideWidth > 0);
+    assert.ok(right.sideX < 100 - 72 * right.scaleX, 'the strip is left of the front face when turning right');
+    const left = headGeometry(-30, 0);
+    assert.equal(left.sideWidth, right.sideWidth);
+    assert.ok(left.sideX > 100, 'the strip is right of the front face when turning left');
+  });
+
+  it('shows the top only when nodding down', () => {
+    assert.ok(headGeometry(0, 8).topHeight > 0);
+    assert.equal(headGeometry(0, -8).topHeight, 0);
   });
 });
 

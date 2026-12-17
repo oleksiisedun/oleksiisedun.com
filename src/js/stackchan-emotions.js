@@ -1,7 +1,13 @@
 // Pure StackChan logic (no DOM): face per emotion, face geometry, head pose from pointer offset, phrase picking.
 // The emotion set and the face itself mirror m5stack-avatar (MIT, https://github.com/stack-chan/m5stack-avatar).
 
-import { STACKCHAN_MAX_PAN_X, STACKCHAN_MAX_PAN_Y, STACKCHAN_MAX_TILT_DEG } from './config.js';
+import {
+  STACKCHAN_HEAD_DEPTH,
+  STACKCHAN_MAX_PAN_X,
+  STACKCHAN_MAX_PAN_Y,
+  STACKCHAN_MAX_PITCH_DEG,
+  STACKCHAN_MAX_YAW_DEG,
+} from './config.js';
 
 /** @typedef {'round'|'happy'|'sleepy'|'angry'|'sad'} EyeShape */
 
@@ -62,17 +68,60 @@ export const faceFor = (name) => FACES[/** @type {Emotion} */ (name)] ?? FACES.n
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 
 /**
- * Computes how the head tilts and the face shifts to look at a point.
+ * Computes how the head turns, nods and the face shifts to look at a point.
  * @param {number} dx - Pointer X minus the head's center X, in px.
  * @param {number} dy - Pointer Y minus the head's center Y, in px.
  * @param {number} halfWidth - Distance over which the head reaches its maximum turn (px).
  * @param {number} halfHeight - Same, vertically.
- * @returns {{ tilt: number, panX: number, panY: number }} Rotation in degrees and face offsets in SVG units.
+ * @returns {{ yaw: number, pitch: number, panX: number, panY: number }} Turn (right is positive) and nod
+ *   (down is positive) in degrees, and face offsets in SVG units.
  */
 export const headPose = (dx, dy, halfWidth, halfHeight) => {
   const x = clamp(dx / halfWidth, 1);
   const y = clamp(dy / halfHeight, 1);
-  return { tilt: x * STACKCHAN_MAX_TILT_DEG, panX: x * STACKCHAN_MAX_PAN_X, panY: y * STACKCHAN_MAX_PAN_Y };
+  return {
+    yaw: x * STACKCHAN_MAX_YAW_DEG,
+    pitch: y * STACKCHAN_MAX_PITCH_DEG,
+    panX: x * STACKCHAN_MAX_PAN_X,
+    panY: y * STACKCHAN_MAX_PAN_Y,
+  };
+};
+
+const HEAD_CENTER_X = 100;
+const HEAD_HALF_WIDTH = 72;
+export const NECK_RADIUS = 57;
+/**
+ * @param {number} degrees
+ * @returns {number} The angle in radians.
+ */
+const toRadians = (degrees) => (degrees * Math.PI) / 180;
+
+/**
+ * Projects the head box turned by `yaw` and nodded by `pitch` onto the front view (orthographic): the front
+ * face narrows and slides, the side it turns away from shows as a strip, and a nod down shows the top.
+ * @param {number} yaw - Degrees; positive turns the face to the viewer's right.
+ * @param {number} pitch - Degrees; positive nods down.
+ * @returns {{ shiftX: number, scaleX: number, scaleY: number, sideX: number, sideWidth: number,
+ *   topHeight: number, neckShift: number }} Transforms for the front face (`shiftX`, `scaleX`, `scaleY`), the
+ *   side strip (`sideX`, `sideWidth`; 0 when facing front), the top strip height (in front-face units) and the
+ *   shift of the neck's flat panel as it turns with the head.
+ */
+export const headGeometry = (yaw, pitch) => {
+  const sin = Math.sin(toRadians(yaw));
+  const cos = Math.cos(toRadians(yaw));
+  const sinPitch = Math.sin(toRadians(pitch));
+  const cosPitch = Math.cos(toRadians(pitch));
+  const sideWidth = STACKCHAN_HEAD_DEPTH * Math.abs(sin);
+  const outer = HEAD_CENTER_X + Math.sign(-sin) * (HEAD_HALF_WIDTH * cos + sideWidth / 2);
+  return {
+    shiftX: (STACKCHAN_HEAD_DEPTH / 2) * sin,
+    scaleX: cos,
+    scaleY: cosPitch,
+    sideX: sin >= 0 ? outer : outer - sideWidth,
+    sideWidth,
+    topHeight: pitch > 0 ? (STACKCHAN_HEAD_DEPTH * sinPitch) / cosPitch : 0,
+    neckShift: NECK_RADIUS * sin,
+  };
 };
 
 /**
