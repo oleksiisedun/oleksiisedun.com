@@ -33,8 +33,8 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 
 const SVG = `<svg class="sc" viewBox="0 0 200 200" role="img" aria-label="Синапс">
 <g class="sc-head">
-<rect class="sc-neck" x="38" y="162" width="124" height="11"/>
-<path class="sc-neck-panel" d="M49 166H151V168L147 172H53L49 168Z"/>
+<rect class="sc-neck" x="43" y="162" width="114" height="12"/>
+<path class="sc-neck-panel" d="M53 166H147V168L143 172H57L53 168Z"/>
 <rect class="sc-shell-shade" x="28" y="22" width="144" height="144" rx="20"/>
 <rect class="sc-shell" x="28" y="22" width="144" height="140" rx="20"/>
 <rect class="sc-glass" x="36" y="30" width="128" height="128" rx="12"/>
@@ -52,12 +52,18 @@ ${EYES.map(eyeMarkup).join('\n')}
 </g>
 </g>
 <g class="sc-body">
-<rect class="sc-disc" x="41" y="176" width="118" height="10" rx="4"/>
-<rect class="sc-disc-top" x="42" y="176.5" width="116" height="2.5" rx="1.25"/>
-<rect class="sc-foot" x="35" y="183" width="130" height="17" rx="1.5"/>
-<path class="sc-foot-end" d="M36.5 183H47V200H36.5Q35 200 35 198.5V184.5Q35 183 36.5 183ZM163.5 183H153V200H163.5Q165 200 165 198.5V184.5Q165 183 163.5 183Z"/>
-<rect class="sc-foot-groove" x="94" y="183" width="12" height="17"/>
-<rect class="sc-hub" x="96" y="171" width="8" height="29"/>
+<path class="sc-ledge" d="M44 172H156L165 181H35Z"/>
+<ellipse class="sc-screw" cx="52" cy="178" rx="3.2" ry="0.9"/>
+<ellipse class="sc-screw" cx="148" cy="178" rx="3.2" ry="0.9"/>
+<rect class="sc-disc" x="43" y="172" width="114" height="10" rx="5"/>
+<rect class="sc-disc-top" x="45" y="172.4" width="110" height="2" rx="1"/>
+<rect class="sc-foot" x="35" y="181" width="58" height="19" rx="2"/>
+<rect class="sc-foot" x="107" y="181" width="58" height="19" rx="2"/>
+<path class="sc-foot-end" d="M37 181H49V200H37Q35 200 35 198V183Q35 181 37 181ZM163 181H151V200H163Q165 200 165 198V183Q165 181 163 181Z"/>
+<rect class="sc-foot-groove" x="93" y="181" width="14" height="16"/>
+<rect class="sc-slot-tab" x="94.5" y="173" width="11" height="9"/>
+<rect class="sc-slot" x="93.6" y="173" width="1.4" height="10"/>
+<rect class="sc-slot" x="105" y="173" width="1.4" height="10"/>
 </g>
 </svg>
 <div class="sc-bubble" role="status" aria-live="polite" hidden></div>`;

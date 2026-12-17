@@ -20,8 +20,8 @@
   overflow: visible;
 }
 
-/* The base follows the real one: a light neck with a recessed panel, a dark turntable ring, and a wide
-   foot block split by a central groove, with lighter chamfered end faces. */
+/* The base follows the real one: a light neck with a recessed panel on a dark turntable ring, which sits on
+   a flat plate with a notch in the front, screw holes and chamfered corners. The slot in the ring is the hinge. */
 .sc-neck {
   fill: var(--sc-shell-shade);
 }
@@ -34,15 +34,24 @@
   fill: color-mix(in srgb, var(--sc-body-shade), var(--black) 30%);
 }
 
-/* The hinge: a post that runs from the turntable down through the foot groove. */
 .sc-disc-top {
   fill: color-mix(in srgb, var(--sc-body-shade), var(--sc-glare) 10%);
 }
 
-.sc-hub {
+.sc-slot {
+  fill: color-mix(in srgb, var(--sc-body-shade), var(--black) 70%);
+}
+
+.sc-slot-tab {
   fill: var(--sc-body-shade);
-  stroke: color-mix(in srgb, var(--sc-body-shade), var(--black) 50%);
-  stroke-width: 0.8;
+}
+
+.sc-ledge {
+  fill: color-mix(in srgb, var(--sc-body), var(--sc-glare) 6%);
+}
+
+.sc-screw {
+  fill: color-mix(in srgb, var(--sc-body), var(--black) 35%);
 }
 
 .sc-foot {
