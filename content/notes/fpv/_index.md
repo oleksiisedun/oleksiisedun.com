@@ -1,6 +1,6 @@
 ---
 title: FPV
-icon: 🚁
+icon: 🛸
 description: FPV drones, simulators and setups
 order: 2
 ---
