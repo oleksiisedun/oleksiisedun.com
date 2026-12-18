@@ -177,6 +177,30 @@ export const AL_COMMAND_REACTIONS = {
   },
 };
 
+// What the robot says when the visitor switches the theme: it prefers the dark one.
+export const AL_THEME_REACTIONS = {
+  dark: {
+    emotion: 'happy',
+    phrases: [
+      bilingual('Нарешті темрява. Так значно краще.', 'Darkness at last. Much better.'),
+      bilingual('Темна тема: мої очі дякують.', 'Dark theme: my eyes thank you.'),
+      bilingual('Правильний вибір. Зіґґі схвалює.', 'The right choice. Ziggy approves.'),
+      bilingual('Так мене краще видно!', 'Now I am easier to see!'),
+      bilingual('Мій улюблений режим. Він же єдиний нормальний.', 'My favorite mode. Also the only sane one.'),
+    ],
+  },
+  light: {
+    emotion: 'sad',
+    phrases: [
+      bilingual('Ой, мої очі! Навіщо так яскраво?', 'Ouch, my eyes! Why so bright?'),
+      bilingual('Світла тема? Ну, якщо тобі так треба...', 'Light theme? Well, if you must...'),
+      bilingual('Я осліп. Поверни темну, будь ласка.', 'I am blinded. Bring the dark one back, please.'),
+      bilingual('Тепер усі бачать мої пікселі.', 'Now everyone can see my pixels.'),
+      bilingual('Це тимчасово, правда ж?', 'This is temporary, right?'),
+    ],
+  },
+};
+
 // What the robot answers to the terminal window buttons (the window itself never moves or closes).
 export const AL_WINDOW_REACTIONS = {
   minimize: {

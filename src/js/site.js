@@ -1,7 +1,7 @@
 // Client behavior for the generated pages: theme toggle, mobile menu, collapsible table of contents, search,
 // the Al avatar and (on the home page) the terminal.
 
-import { COMMAND_EVENT, AL_COMMAND_REACTIONS, AL_GREETING, AL_WINDOW_REACTIONS } from './config.js';
+import { COMMAND_EVENT, AL_COMMAND_REACTIONS, AL_GREETING, AL_THEME_REACTIONS, AL_WINDOW_REACTIONS } from './config.js';
 import { initLogoEffect } from './logo-effect.js';
 import { removeLegacyServiceWorker } from './legacy-sw-cleanup.js';
 import { pickPhrase } from './al-emotions.js';
@@ -160,6 +160,19 @@ const initWindowControls = (robot) => {
 };
 
 /**
+ * Lets the robot comment on theme switches (the theme itself is already applied by `initTheme`).
+ * @param {Al} robot
+ * @returns {void}
+ */
+const initThemeReactions = (robot) => {
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    const { emotion, phrases } = AL_THEME_REACTIONS[theme];
+    robot.react(emotion, pickPhrase(phrases, robot.lastPhrase));
+  });
+};
+
+/**
  * Lets the robot comment on commands typed in the terminal.
  * @param {Al} robot
  * @returns {void}
@@ -184,6 +197,7 @@ const initAvatarAndTerminal = () => {
       robot.say(AL_GREETING);
       initWindowControls(robot);
       initCommandReactions(robot);
+      initThemeReactions(robot);
     }
   });
   if (document.getElementById('terminal')) {
