@@ -1,7 +1,7 @@
 {
   "name": "oleksiisedun.com",
   "version": "1.0.0",
-  "description": "Personal terminal-style portfolio",
+  "description": "An engineer's personal space: notes, bookmarks, a terminal and Al",
   "scripts": {
     "dev": "npm run build && serve dist",
     "lint": "eslint .",
