@@ -245,7 +245,6 @@
   border-radius: var(--radius);
   font-size: 0.8125rem;
   line-height: 1.4;
-  white-space: pre-line; /* uk and en lines of one phrase */
 }
 
 @keyframes al-breathe {

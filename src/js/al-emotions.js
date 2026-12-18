@@ -131,12 +131,22 @@ export const prismFaces = (radius, segments) => {
 
 /**
  * Picks a phrase that differs from the previous one (when there is a choice).
- * @param {string[]} phrases
- * @param {string|null} previous
+ * @template T
+ * @param {T[]} phrases
+ * @param {T|null} previous
  * @param {() => number} [random] - Returns a number in [0, 1); injectable for tests.
- * @returns {string} The chosen phrase ('' if the list is empty).
+ * @returns {T|''} The chosen phrase ('' if the list is empty).
  */
 export const pickPhrase = (phrases, previous, random = Math.random) => {
   const options = phrases.length > 1 ? phrases.filter((phrase) => phrase !== previous) : phrases;
   return options[Math.floor(random() * options.length)] ?? '';
 };
+
+/**
+ * Chooses the language a bilingual phrase is said in.
+ * @param {string|{ uk: string, en: string }} phrase - A plain string is said as is.
+ * @param {() => number} [random] - Returns a number in [0, 1); injectable for tests.
+ * @returns {string} The text to show.
+ */
+export const localize = (phrase, random = Math.random) =>
+  typeof phrase === 'string' ? phrase : random() < 0.5 ? phrase.uk : phrase.en;

@@ -8,7 +8,7 @@ import {
   AL_TALK_SYLLABLE_MS,
   AL_TALK_SYLLABLES,
 } from './config.js';
-import { faceFor, headPose, pickPhrase } from './al-emotions.js';
+import { faceFor, headPose, localize, pickPhrase } from './al-emotions.js';
 import { modelMarkup } from './al-model.js';
 
 const SVG = `${modelMarkup()}
@@ -68,14 +68,14 @@ export class Al {
 
   /**
    * Shows a speech bubble for a few seconds.
-   * @param {string} text
+   * @param {string|import('./config.js').Phrase} text - A bilingual phrase is said in one random language.
    * @param {number} [ms] - How long the bubble stays.
    * @returns {void}
    */
   say(text, ms = AL_BUBBLE_MS) {
     if (!text) return;
     this.lastPhrase = text;
-    this.bubble.textContent = text;
+    this.bubble.textContent = localize(text);
     this.bubble.hidden = false;
     this.moveMouth();
     clearTimeout(this.timers.bubble);
@@ -91,7 +91,7 @@ export class Al {
   /**
    * Answers a visitor's action: shows the emotion for as long as the phrase is on screen.
    * @param {string} emotion - One of the emotions in `FACES`.
-   * @param {string} text
+   * @param {string|import('./config.js').Phrase} text
    * @returns {void}
    */
   react(emotion, text) {

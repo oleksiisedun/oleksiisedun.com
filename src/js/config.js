@@ -57,17 +57,23 @@ export const AL_BLINK_DURATION = 160; // ms
 export const AL_BLINK_MIN_INTERVAL = 2500;
 export const AL_BLINK_MAX_INTERVAL = 5500;
 export const AL_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
-export const AL_BUBBLE_MS = 5000; // two lines (uk + en) need a little longer to read
+export const AL_BUBBLE_MS = 3500;
 export const AL_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
 export const AL_TALK_SYLLABLES = 4;
 
 /**
- * Joins a Ukrainian line and its English twin into one speech-bubble text (Al speaks both languages).
+ * @typedef {object} Phrase
+ * @property {string} uk
+ * @property {string} en
+ */
+
+/**
+ * Pairs a Ukrainian line with its English twin (Al speaks both languages; one of them is said at random).
  * @param {string} uk
  * @param {string} en
- * @returns {string} The two lines separated by a line break.
+ * @returns {Phrase} The pair.
  */
-export const bilingual = (uk, en) => `${uk}\n${en}`;
+export const bilingual = (uk, en) => ({ uk, en });
 
 export const AL_GREETING = bilingual('Привіт! Я Ел.', "Hi! I'm Al.");
 export const AL_PHRASES = [

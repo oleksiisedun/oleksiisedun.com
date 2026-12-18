@@ -16,6 +16,7 @@ import {
   faceShade,
   headPose,
   lidPoints,
+  localize,
   pickPhrase,
   prismFaces,
 } from '../src/js/al-emotions.js';
@@ -101,6 +102,21 @@ describe('prismFaces', () => {
   });
 });
 
+describe('localize', () => {
+  it('says a bilingual phrase in one language, chosen by the random value', () => {
+    const phrase = { uk: 'так', en: 'yes' };
+    assert.equal(
+      localize(phrase, () => 0.1),
+      'так',
+    );
+    assert.equal(
+      localize(phrase, () => 0.9),
+      'yes',
+    );
+    assert.equal(localize('plain'), 'plain');
+  });
+});
+
 describe('pickPhrase', () => {
   it('never repeats the previous phrase when there is a choice', () => {
     const phrases = ['a', 'b', 'c'];
@@ -126,12 +142,12 @@ describe('window button and command reactions', () => {
     }
   });
 
-  it('are bilingual: a Ukrainian line and an English line', () => {
+  it('are bilingual: a Ukrainian and an English text', () => {
     const all = [
       AL_GREETING,
       ...AL_PHRASES,
       ...[...Object.values(AL_WINDOW_REACTIONS), ...Object.values(AL_COMMAND_REACTIONS)].flatMap((r) => r.phrases),
     ];
-    for (const phrase of all) assert.equal(phrase.split('\n').length, 2, phrase);
+    for (const phrase of all) assert.ok(phrase.uk && phrase.en && phrase.uk !== phrase.en, JSON.stringify(phrase));
   });
 });
