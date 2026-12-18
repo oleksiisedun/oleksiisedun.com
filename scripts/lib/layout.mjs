@@ -91,7 +91,8 @@ ${CONTACT_LINKS.map((link) => `<a href="${link.href}" rel="noopener" aria-label=
 
 /**
  * Wraps page content in the full HTML document.
- * @param {{ title: string, trail?: string[], description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, terminal?: boolean, body: string }} page
+ * @param {{ title: string, trail?: string[], description?: string, path: string, type?: 'website'|'article', section?: 'notes'|'bookmarks'|null, terminal?: boolean, docs?: boolean, body: string }} page
+ * `docs` lets the page use the full width (the section tree sits at the left edge, see `.docs-layout`).
  * `trail` is the path shown in the browser tab as `~/a/b` (default: just the title).
  * @returns {string} Full HTML document.
  */
@@ -103,6 +104,7 @@ export const renderPage = ({
   type = 'website',
   section = null,
   terminal = false,
+  docs = false,
   body,
 }) => {
   const fullTitle = path === '/' ? TITLE_NAME : `${TITLE_NAME}/${(trail ?? [title]).join('/')}`;
@@ -133,7 +135,7 @@ ${terminal ? TERMINAL_HEAD : ''}
 <body>
 <a class="skip-link" href="#main">${UI.skip}</a>
 ${header(section)}
-<main id="main">
+<main id="main"${docs ? ' class="main-docs"' : ''}>
 ${body}
 </main>
 ${footer}

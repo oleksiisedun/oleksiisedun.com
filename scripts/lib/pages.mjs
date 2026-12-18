@@ -54,6 +54,21 @@ const notesTrail = (tree, categoryPath, linkLast) => {
 const tabTrail = (items, last) => [...items.slice(1).map((item) => item.label), ...(last ? [last] : [])];
 
 /**
+ * Wraps the content of a notes-section page next to the section tree.
+ * @param {CategoryNode[]} tree
+ * @param {string} currentPath - Site path of the page being rendered.
+ * @param {string} content - Inner HTML of the content column.
+ * @returns {string} HTML.
+ */
+const docsLayout = (tree, currentPath, content) =>
+  `<div class="docs-layout">
+${sectionTree(tree, currentPath)}
+<div class="docs-content">
+${content}
+</div>
+</div>`;
+
+/**
  * Renders the home page: hero (avatar slot + terminal window), category cards, latest notes.
  * @param {CategoryNode[]} tree
  * @param {Entry[]} notes - All notes, newest first.
@@ -108,8 +123,11 @@ export const notePage = (note, tree, threadsUrl) => {
     path: note.path,
     type: 'article',
     section: 'notes',
-    body: `<div class="note-layout">
-${sectionTree(tree, note.path)}
+    docs: true,
+    body: docsLayout(
+      tree,
+      note.path,
+      `<div class="note-body">
 <article class="note" data-pagefind-body>
 ${breadcrumbs([...notesTrail(tree, note.category ?? '', true), { label: note.title }])}
 <h1>${escapeHtml(note.title)}</h1>
@@ -121,6 +139,7 @@ ${pager(neighbours(flattenTree(tree), note.path))}
 </article>
 ${tocHtml}
 </div>`,
+    ),
   });
 };
 
@@ -135,7 +154,11 @@ export const notesIndexPage = (tree, notes) =>
     title: UI.notes,
     path: '/notes/',
     section: 'notes',
-    body: `<div class="page">
+    docs: true,
+    body: docsLayout(
+      tree,
+      '/notes/',
+      `<div class="docs-page">
 ${breadcrumbs([{ label: UI.home, href: '/' }, { label: UI.notes }])}
 <h1>${UI.notes}</h1>
 ${cardGrid(tree, [])}
@@ -144,6 +167,7 @@ ${cardGrid(tree, [])}
 ${noteList(notes)}
 </section>
 </div>`,
+    ),
   });
 
 /**
@@ -161,17 +185,19 @@ export const categoryPage = (category, tree) => {
     description: category.description,
     path,
     section: 'notes',
-    body: `<div class="category-layout">
-${sectionTree(tree, path)}
-<div class="category">
+    docs: true,
+    body: docsLayout(
+      tree,
+      path,
+      `<div class="docs-page">
 ${breadcrumbs(notesTrail(tree, category.path, false))}
 <h1><span aria-hidden="true">${escapeHtml(category.icon)}</span> ${escapeHtml(category.title)}</h1>
 ${category.description ? `<p class="lead">${escapeHtml(category.description)}</p>` : ''}
 ${intro}
 ${cardGrid(category.children, category.notes, { wide: true })}
 ${pager(neighbours(flattenTree(tree), path))}
-</div>
 </div>`,
+    ),
   });
 };
 
