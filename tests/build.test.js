@@ -14,7 +14,7 @@ test('build turns a note into an HTML page with Open Graph tags', () => {
   assert.deepEqual(build({ contentDir: FIXTURES, outDir }), { notes: 3, bookmarks: 1 });
 
   const html = readFileSync(join(outDir, 'notes/ai/first-note/index.html'), 'utf8');
-  assert.match(html, /<title>~\/Нотатки\/ШІ\/Перша нотатка<\/title>/);
+  assert.match(html, /<title>~\/Notes\/ШІ\/Перша нотатка<\/title>/);
   assert.match(html, /<meta property="og:url" content="https:\/\/oleksiisedun\.com\/notes\/ai\/first-note\/">/);
   assert.match(html, /<strong>жирним<\/strong>/);
   assert.match(html, /<h2 id="розділ">Розділ<\/h2>/);
@@ -67,7 +67,7 @@ test('build writes the home page, category pages and a 404 page', () => {
   assert.match(home, /Нотатки про моделі та агентів/);
   assert.match(
     home,
-    /<time datetime="2026-12-10">2026-12-10<\/time><a href="\/notes\/ai\/first-note\/">Перша нотатка<\/a><ul class="tags"><li>ai<\/li>/,
+    /<time datetime="2026-12-10">2026-12-10<\/time><a href="\/notes\/ai\/first-note\/" lang="uk">Перша нотатка<\/a><ul class="tags"><li>ai<\/li>/,
   );
   assert.match(home, /<h1>An Engineer's Personal Space<\/h1>/);
   assert.match(home, /<meta property="og:site_name" content="oleksiisedun\.com">/);
@@ -77,7 +77,7 @@ test('build writes the home page, category pages and a 404 page', () => {
 
   const category = readFileSync(join(outDir, 'notes/medicine/index.html'), 'utf8');
   assert.match(category, /Новіша нотатка/);
-  assert.match(category, /<title>~\/Нотатки\/Медицина<\/title>/);
+  assert.match(category, /<title>~\/Notes\/Медицина<\/title>/);
   assert.match(category, /<h1><span aria-hidden="true">🩺<\/span> Медицина<\/h1>/);
   assert.match(category, /<p class="lead">Здоров’я та препарати<\/p>/);
   assert.doesNotMatch(category, /class="card" href="\/notes\/ai\/first-note\/"/);
@@ -92,8 +92,8 @@ test('note page has section tree, breadcrumbs, table of contents and a search ma
   assert.match(html, /<a href="\/notes\/ai\/first-note\/" aria-current="page">Перша нотатка<\/a>/);
   assert.match(html, /class="breadcrumbs"/);
   assert.match(html, /<a href="#розділ">Розділ<\/a>/);
-  assert.match(html, /data-pagefind-body/);
-  assert.doesNotMatch(html, /Обговорити в Threads/);
+  assert.match(html, /data-pagefind-body lang="uk"/);
+  assert.doesNotMatch(html, /Discuss on Threads/);
 });
 
 test('nested categories get their own pages, tree groups that open on the current page and a pager', () => {
@@ -122,8 +122,8 @@ test('nested categories get their own pages, tree groups that open on the curren
   assert.doesNotMatch(index, /<details open>/);
 
   const nested = readFileSync(join(outDir, 'notes/ai/agents/nested/index.html'), 'utf8');
-  assert.match(nested, /rel="prev"><span>Попередня сторінка<\/span><strong>« Агенти<\/strong>/);
-  assert.match(nested, /rel="next"><span>Наступна сторінка<\/span><strong>Перша нотатка »<\/strong>/);
+  assert.match(nested, /rel="prev"><span>Previous page<\/span><strong>« Агенти<\/strong>/);
+  assert.match(nested, /rel="next"><span>Next page<\/span><strong>Перша нотатка »<\/strong>/);
 });
 
 test('note page links to the Threads discussion when the ledger has it', () => {
@@ -156,11 +156,11 @@ test('renderMarkdown highlights known languages at build time and escapes unknow
   assert.match(renderMarkdown('```nope\n<b>\n```').html, /&lt;b&gt;/);
 });
 
-test('plural picks the Ukrainian form', () => {
-  const forms = ['нотатка', 'нотатки', 'нотаток'];
+test('plural picks the English form', () => {
+  const forms = ['note', 'notes'];
   assert.deepEqual(
-    [1, 2, 5, 11, 12, 21, 22, 25].map((n) => plural(n, forms)),
-    ['нотатка', 'нотатки', 'нотаток', 'нотаток', 'нотаток', 'нотатка', 'нотатки', 'нотаток'],
+    [0, 1, 2, 11, 21].map((n) => plural(n, forms)),
+    ['notes', 'note', 'notes', 'notes', 'notes'],
   );
 });
 

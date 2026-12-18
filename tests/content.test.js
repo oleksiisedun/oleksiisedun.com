@@ -32,6 +32,10 @@ test('buildEntry rejects invalid input with the file name in the message', () =>
   assert.throws(() => buildEntry('note', '/x/Bad Name.md', 'ai', doc({ title: 'T', date: '2026-01-01' })), /slug/);
   assert.throws(() => buildEntry('bookmark', '/x/a.md', null, doc({ title: 'T', date: '2026-01-01' })), /"url"/);
   assert.throws(
+    () => buildEntry('note', '/x/a.md', 'ai', doc({ title: 'T', date: '2026-01-01', lang: 'fr' })),
+    /"lang"/,
+  );
+  assert.throws(
     () => buildEntry('note', '/x/a.md', 'ai', doc({ title: 'T', date: '2026-01-01', tags: 'ai' })),
     /"tags"/,
   );
@@ -44,6 +48,8 @@ test('loadContent skips drafts, sorts newest first and builds paths', () => {
     ['/notes/medicine/newer/', '/notes/ai/agents/nested/', '/notes/ai/first-note/'],
   );
   assert.equal(notes[0].threads, false);
+  assert.equal(notes[2].lang, 'uk');
+  assert.equal(notes[0].lang, 'en');
   assert.equal(notes[2].threads, true);
   assert.deepEqual(notes[2].tags, ['ai', 'test']);
   assert.equal(notes[1].category, 'ai/agents');

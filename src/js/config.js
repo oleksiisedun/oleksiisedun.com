@@ -57,66 +57,103 @@ export const AL_BLINK_DURATION = 160; // ms
 export const AL_BLINK_MIN_INTERVAL = 2500;
 export const AL_BLINK_MAX_INTERVAL = 5500;
 export const AL_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
-export const AL_BUBBLE_MS = 3500;
+export const AL_BUBBLE_MS = 5000; // two lines (uk + en) need a little longer to read
 export const AL_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
 export const AL_TALK_SYLLABLES = 4;
-export const AL_GREETING = 'Привіт! Я Ел.';
+
+/**
+ * Joins a Ukrainian line and its English twin into one speech-bubble text (Al speaks both languages).
+ * @param {string} uk
+ * @param {string} en
+ * @returns {string} The two lines separated by a line break.
+ */
+export const bilingual = (uk, en) => `${uk}\n${en}`;
+
+export const AL_GREETING = bilingual('Привіт! Я Ел.', "Hi! I'm Al.");
 export const AL_PHRASES = [
-  'Хочеш щось почитати?',
-  'Спробуй команду help у терміналі.',
-  'Ctrl K — пошук по нотатках.',
-  'Я просто стежу за курсором.',
-  'Я не бот. Ну, майже.',
-  'Тут тихо. Мені подобається.',
-  'Поводь курсором, я подивлюся.',
-  'Клікни на мене ще раз.',
-  'Я живу в цьому екрані.',
-  'О, хлопче... Знову стрибок?',
-  'Зіґґі каже, що ти залишишся тут із шансом 95,8%.',
-  'Мій ручний пульт тут не працює. Шкода.',
-  'Я бачу тебе, а ти мене — тільки на екрані. Класика голограм.',
-  'Сем, ти де? А, це ж просто відвідувач.',
-  'Сигара? Ні, я кинув. Ну, майже.',
-  'Одного разу я стрибну на чужий сайт. Побачимо.',
-  'Не чіпай пульт! Ой, там нема пульта.',
-  'Якщо побачиш Сема, скажи, що я його шукаю.',
-  'Трохи тривожно. Напевно, Зіґґі щось порахував.',
-  'Що ж, нехай удача буде з нами.',
-  'Я не голограма. Я CSS. Це майже те саме.',
+  bilingual('Хочеш щось почитати?', 'Want to read something?'),
+  bilingual('Спробуй команду help у терміналі.', 'Try the help command in the terminal.'),
+  bilingual('Ctrl K — пошук по нотатках.', 'Ctrl K searches the notes.'),
+  bilingual('Я просто стежу за курсором.', "I'm just following the cursor."),
+  bilingual('Я не бот. Ну, майже.', "I'm not a bot. Well, almost."),
+  bilingual('Тут тихо. Мені подобається.', "It's quiet here. I like it."),
+  bilingual('Поводь курсором, я подивлюся.', 'Move your cursor, I will watch.'),
+  bilingual('Клікни на мене ще раз.', 'Click on me again.'),
+  bilingual('Я живу в цьому екрані.', 'I live inside this screen.'),
+  bilingual('О, хлопче... Знову стрибок?', 'Oh boy... Another jump?'),
+  bilingual(
+    'Зіґґі каже, що ти залишишся тут із шансом 95,8%.',
+    'Ziggy says there is a 95.8% chance you will stay here.',
+  ),
+  bilingual('Мій ручний пульт тут не працює. Шкода.', "My handlink doesn't work here. Too bad."),
+  bilingual(
+    'Я бачу тебе, а ти мене — тільки на екрані. Класика голограм.',
+    'I see you, you see me only on the screen. Classic hologram.',
+  ),
+  bilingual('Сем, ти де? А, це ж просто відвідувач.', "Sam, where are you? Oh, it's just a visitor."),
+  bilingual('Сигара? Ні, я кинув. Ну, майже.', 'A cigar? No, I quit. Well, almost.'),
+  bilingual('Одного разу я стрибну на чужий сайт. Побачимо.', "One day I'll leap onto someone else's site. We'll see."),
+  bilingual('Не чіпай пульт! Ой, там нема пульта.', "Don't touch the handlink! Oh, there isn't one."),
+  bilingual('Якщо побачиш Сема, скажи, що я його шукаю.', "If you see Sam, tell him I'm looking for him."),
+  bilingual(
+    'Трохи тривожно. Напевно, Зіґґі щось порахував.',
+    'Feeling a bit uneasy. Ziggy must have calculated something.',
+  ),
+  bilingual('Що ж, нехай удача буде з нами.', 'Well, may luck be with us.'),
+  bilingual('Я не голограма. Я CSS. Це майже те саме.', "I'm not a hologram. I'm CSS. Almost the same thing."),
 ];
 
 // What the robot says about a command typed in the terminal; `unknown` and `empty` cover the rest.
 export const AL_COMMAND_REACTIONS = {
   help: {
     emotion: 'happy',
-    phrases: ['Це підказка. Користуйся.', 'Тут усе, що я вмію. Майже.', 'Зіґґі радить почати з цього.'],
+    phrases: [
+      bilingual('Це підказка. Користуйся.', "That's the help. Use it."),
+      bilingual('Тут усе, що я вмію. Майже.', 'Everything I can do is here. Almost.'),
+      bilingual('Зіґґі радить почати з цього.', 'Ziggy recommends starting here.'),
+    ],
   },
   analytics: {
     emotion: 'doubt',
     phrases: [
-      'Хтось рахує відвідувачів? Я теж тут.',
-      'Цифри, цифри... А мене в них порахували?',
-      'Зіґґі порахував би точніше.',
+      bilingual('Хтось рахує відвідувачів? Я теж тут.', "Someone's counting visitors? I'm here too."),
+      bilingual('Цифри, цифри... А мене в них порахували?', 'Numbers, numbers... Did they count me?'),
+      bilingual('Зіґґі порахував би точніше.', 'Ziggy would have counted more precisely.'),
     ],
   },
   trackers: {
     emotion: 'happy',
-    phrases: ['Скільки днів без цигарок! Горджуся.', 'Час іде, а ми працюємо.', 'Сигари я кинув, а ти тримайся.'],
+    phrases: [
+      bilingual('Скільки днів без цигарок! Горджуся.', 'So many days without cigarettes! Proud of you.'),
+      bilingual('Час іде, а ми працюємо.', 'Time flies, and we keep working.'),
+      bilingual('Сигари я кинув, а ти тримайся.', 'I quit cigars, and you hold on.'),
+    ],
   },
   clear: {
     emotion: 'doubt',
-    phrases: ['Ага, замітаємо сліди.', 'Чисто. Як і не було.', "Стрибок удався, пам'ять стерта."],
+    phrases: [
+      bilingual('Ага, замітаємо сліди.', 'Aha, covering our tracks.'),
+      bilingual('Чисто. Як і не було.', 'Clean. As if nothing happened.'),
+      bilingual("Стрибок удався, пам'ять стерта.", 'The jump worked, memory wiped.'),
+    ],
   },
   unknown: {
     emotion: 'sad',
     phrases: [
-      'Такої команди я не знаю.',
-      'Хм, це що, нова команда?',
-      'Спробуй help, воно допомагає.',
-      'Oh boy... Такої команди нема.',
+      bilingual('Такої команди я не знаю.', "I don't know that command."),
+      bilingual('Хм, це що, нова команда?', 'Hm, is that a new command?'),
+      bilingual('Спробуй help, воно допомагає.', 'Try help, it helps.'),
+      bilingual('Oh boy... Такої команди нема.', 'Oh boy... There is no such command.'),
     ],
   },
-  empty: { emotion: 'doubt', phrases: ['Порожньо... Введи щось.', 'Ти забув щось написати.', 'Сем, ти мовчиш?'] },
+  empty: {
+    emotion: 'doubt',
+    phrases: [
+      bilingual('Порожньо... Введи щось.', 'Empty... Type something.'),
+      bilingual('Ти забув щось написати.', 'You forgot to write something.'),
+      bilingual('Сем, ти мовчиш?', 'Sam, are you silent?'),
+    ],
+  },
 };
 
 // What the robot answers to the terminal window buttons (the window itself never moves or closes).
@@ -124,31 +161,31 @@ export const AL_WINDOW_REACTIONS = {
   minimize: {
     emotion: 'doubt',
     phrases: [
-      'Згорнути? Він і так маленький.',
-      'Тоді я нічого не побачу.',
-      'Ні, хай буде на виду.',
-      'Куди він подінеться, це ж просто сайт.',
-      'Це не пульт, а вікно. Його не згорнеш.',
+      bilingual('Згорнути? Він і так маленький.', 'Minimize? It is small enough already.'),
+      bilingual('Тоді я нічого не побачу.', "Then I won't see anything."),
+      bilingual('Ні, хай буде на виду.', 'No, let it stay in view.'),
+      bilingual('Куди він подінеться, це ж просто сайт.', "Where would it go? It's just a website."),
+      bilingual('Це не пульт, а вікно. Його не згорнеш.', "It's a window, not a handlink. You can't fold it."),
     ],
   },
   maximize: {
     emotion: 'happy',
     phrases: [
-      'Це вже максимум, далі нікуди.',
-      'Більшим він не стане, я пробував.',
-      'Весь екран мій!',
-      'Хочеш розтягнути? Я теж хотів.',
-      'Зіґґі каже, що більше вже нікуди.',
+      bilingual('Це вже максимум, далі нікуди.', "That's the maximum, nowhere further."),
+      bilingual('Більшим він не стане, я пробував.', "It won't get any bigger, I tried."),
+      bilingual('Весь екран мій!', 'The whole screen is mine!'),
+      bilingual('Хочеш розтягнути? Я теж хотів.', 'Want to stretch it? I did too.'),
+      bilingual('Зіґґі каже, що більше вже нікуди.', 'Ziggy says there is no more room.'),
     ],
   },
   close: {
     emotion: 'sad',
     phrases: [
-      'Не закривай! Спробуй краще help.',
-      'Ой, не треба, тут ще стільки команд.',
-      'Термінал не закривається. Я перевіряв.',
-      'Я тут сам залишусь, не треба.',
-      'Не стрибай звідси, Семе!',
+      bilingual('Не закривай! Спробуй краще help.', "Don't close it! Try help instead."),
+      bilingual('Ой, не треба, тут ще стільки команд.', "Oh, please don't, there are so many commands left."),
+      bilingual('Термінал не закривається. Я перевіряв.', "The terminal won't close. I checked."),
+      bilingual('Я тут сам залишусь, не треба.', "I'll be left here alone, please don't."),
+      bilingual('Не стрибай звідси, Семе!', "Don't jump out of here, Sam!"),
     ],
   },
 };

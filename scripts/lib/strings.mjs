@@ -1,4 +1,4 @@
-// All interface text and site-wide constants in one place, so a second language can be added later.
+// All interface text and site-wide constants in one place, the interface is English; notes may be written in any of `NOTE_LANGS`.
 
 /** Canonical origin of the deployed site (matches `src/CNAME`). */
 export const SITE_URL = 'https://oleksiisedun.com';
@@ -14,57 +14,53 @@ export const DEFAULT_NOTE_ICON = '📄';
 export const DEFAULT_CATEGORY_ICON = '📁';
 
 export const UI = {
-  lang: 'uk',
+  lang: 'en',
   tagline: "An Engineer's Personal Space",
-  home: 'Головна',
-  skip: 'До основного вмісту',
-  notes: 'Нотатки',
-  bookmarks: 'Закладки',
-  categories: 'Категорії',
-  latestNotes: 'Останні нотатки',
-  allNotes: 'Усі нотатки',
-  prevPage: 'Попередня сторінка',
-  nextPage: 'Наступна сторінка',
-  pager: 'Сторінки',
-  sections: 'Розділи',
-  toc: 'Зміст',
-  menu: 'Меню',
-  search: 'Пошук',
-  searchPlaceholder: 'Шукати в нотатках і закладках',
-  searchEmpty: 'Нічого не знайдено',
-  searchClose: 'Закрити',
-  theme: 'Змінити тему',
-  discuss: 'Обговорити в Threads',
-  emptyList: 'Тут поки порожньо.',
-  notesCount: ['нотатка', 'нотатки', 'нотаток'],
+  home: 'Home',
+  skip: 'Skip to main content',
+  notes: 'Notes',
+  bookmarks: 'Bookmarks',
+  categories: 'Categories',
+  latestNotes: 'Latest notes',
+  allNotes: 'All notes',
+  prevPage: 'Previous page',
+  nextPage: 'Next page',
+  pager: 'Pages',
+  sections: 'Sections',
+  toc: 'Contents',
+  menu: 'Menu',
+  search: 'Search',
+  searchPlaceholder: 'Search notes and bookmarks',
+  searchEmpty: 'Nothing found',
+  searchClose: 'Close',
+  theme: 'Toggle theme',
+  discuss: 'Discuss on Threads',
+  emptyList: 'Nothing here yet.',
+  notesCount: ['note', 'notes'],
   terminalTitle: 'Terminal',
   terminalHint: "Type 'help' to see available commands.",
   terminalInput: 'Terminal input',
-  windowMinimize: 'Згорнути',
-  windowMaximize: 'Розгорнути',
-  windowClose: 'Закрити',
-  notFoundTitle: 'Сторінку не знайдено',
-  notFoundText: 'Тут нічого немає.',
-  notFoundBack: 'На головну',
+  windowMinimize: 'Minimize',
+  windowMaximize: 'Maximize',
+  windowClose: 'Close',
+  notFoundTitle: 'Page not found',
+  notFoundText: 'There is nothing here.',
+  notFoundBack: 'Back to home',
 };
 
 /**
- * Picks the Ukrainian plural form for a count (1 нотатка, 2 нотатки, 5 нотаток).
+ * Picks the English plural form for a count (1 note, 2 notes).
  * @param {number} count
- * @param {string[]} forms - [one, few, many].
+ * @param {string[]} forms - [one, other].
  * @returns {string} The matching form.
  */
-export const plural = (count, forms) => {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return forms[0];
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
-  return forms[2];
-};
+export const plural = (count, forms) => (count === 1 ? forms[0] : forms[1]);
 
-/** Text the Threads splitter inserts into posts. */
+/** Languages a note can be written in (frontmatter `lang`); notes without it use the site language. */
+export const NOTE_LANGS = ['en', 'uk'];
+
+/** Text the Threads splitter inserts into posts, per note language. */
 export const THREADS_TEXT = {
-  code: '[код — дивись на сайті]',
-  table: '[таблиця — дивись на сайті]',
-  readMore: 'Читати на сайті:',
+  en: { code: '[code — see the site]', table: '[table — see the site]', readMore: 'Read on the site:' },
+  uk: { code: '[код — дивись на сайті]', table: '[таблиця — дивись на сайті]', readMore: 'Читати на сайті:' },
 };

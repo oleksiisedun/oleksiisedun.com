@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  AL_GREETING,
+  AL_PHRASES,
   AL_MAX_PAN_X,
   AL_COMMAND_REACTIONS,
   AL_MAX_PITCH_DEG,
@@ -122,5 +124,14 @@ describe('window button and command reactions', () => {
       assert.ok(Object.hasOwn(FACES, emotion), emotion);
       assert.ok(phrases.length > 0);
     }
+  });
+
+  it('are bilingual: a Ukrainian line and an English line', () => {
+    const all = [
+      AL_GREETING,
+      ...AL_PHRASES,
+      ...[...Object.values(AL_WINDOW_REACTIONS), ...Object.values(AL_COMMAND_REACTIONS)].flatMap((r) => r.phrases),
+    ];
+    for (const phrase of all) assert.equal(phrase.split('\n').length, 2, phrase);
   });
 });

@@ -3,7 +3,7 @@
 
 import MarkdownIt from 'markdown-it';
 import { THREADS_BREAK } from './content.mjs';
-import { SITE_URL, THREADS_TEXT } from './strings.mjs';
+import { SITE_URL, THREADS_TEXT, UI } from './strings.mjs';
 
 const md = new MarkdownIt({ html: false });
 
@@ -66,10 +66,12 @@ const inlineToText = (children, notePath) => {
  * Converts Markdown into Threads blocks, split into segments at `<!-- threads-break -->` markers.
  * @param {string} body - Raw note Markdown (without frontmatter).
  * @param {string} notePath - Site path of the note, for resolving relative links and images.
+ * @param {string} [lang] - Note language (selects the placeholder wording).
  * @returns {Block[][]} One array of blocks per manual segment (always at least one).
  */
-export const markdownToBlocks = (body, notePath) =>
-  body.split(THREADS_BREAK).map((segment) => {
+export const markdownToBlocks = (body, notePath, lang = UI.lang) => {
+  const labels = THREADS_TEXT[lang] ?? THREADS_TEXT[UI.lang];
+  return body.split(THREADS_BREAK).map((segment) => {
     const tokens = md.parse(segment, {});
     /** @type {Block[]} */
     const blocks = [];
@@ -104,11 +106,11 @@ export const markdownToBlocks = (body, notePath) =>
         }
         case 'fence':
         case 'code_block':
-          blocks.push({ type: 'placeholder', text: THREADS_TEXT.code });
+          blocks.push({ type: 'placeholder', text: labels.code });
           break;
         case 'table_open':
           while (tokens[index].type !== 'table_close') index++;
-          blocks.push({ type: 'placeholder', text: THREADS_TEXT.table });
+          blocks.push({ type: 'placeholder', text: labels.table });
           break;
         case 'blockquote_open':
           quoteDepth++;
@@ -139,3 +141,4 @@ export const markdownToBlocks = (body, notePath) =>
     }
     return blocks;
   });
+};

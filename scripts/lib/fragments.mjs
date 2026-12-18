@@ -12,6 +12,13 @@ import { DEFAULT_NOTE_ICON, UI, plural } from './strings.mjs';
  */
 
 /**
+ * Marks text written in another language than the interface, for screen readers and hyphenation.
+ * @param {string} lang - Language of the text.
+ * @returns {string} A ` lang="…"` attribute, or '' when it matches the site language.
+ */
+export const langAttr = (lang) => (lang === UI.lang ? '' : ` lang="${escapeHtml(lang)}"`);
+
+/**
  * Renders a `<time>` element.
  * @param {string} date - ISO date.
  * @returns {string} HTML.
@@ -36,7 +43,7 @@ export const noteList = (notes) =>
     ? `<ul class="note-list">\n${notes
         .map(
           (note) =>
-            `<li>${time(note.date)}<a href="${escapeHtml(note.path)}">${escapeHtml(note.title)}</a>${tagList(note.tags)}</li>`,
+            `<li>${time(note.date)}<a href="${escapeHtml(note.path)}"${langAttr(note.lang)}>${escapeHtml(note.title)}</a>${tagList(note.tags)}</li>`,
         )
         .join('\n')}\n</ul>`
     : `<p class="empty">${UI.emptyList}</p>`;

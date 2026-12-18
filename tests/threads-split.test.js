@@ -89,9 +89,14 @@ describe('splitNote', () => {
   it('replaces code and tables with a pointer to the site', () => {
     const posts = split('Text\n\n```js\nconst a = 1;\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n');
     const text = posts[0].text;
-    assert.match(text, /\[код — дивись на сайті\]/);
-    assert.match(text, /\[таблиця — дивись на сайті\]/);
+    assert.match(text, /\[code — see the site\]/);
+    assert.match(text, /\[table — see the site\]/);
     assert.doesNotMatch(text, /const a/);
+  });
+
+  it('words the placeholders in the language of the note', () => {
+    const [post] = splitNote({ title: 'Title', body: '```js\nx\n```', path: PATH, lang: 'uk' });
+    assert.match(post.text, /\[код — дивись на сайті\]/);
   });
 
   it('keeps lists as text with their order, including nested and ordered items', () => {

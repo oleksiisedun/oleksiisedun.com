@@ -2,7 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { markdownToBlocks } from './threads-blocks.mjs';
-import { SITE_URL, THREADS_TEXT } from './strings.mjs';
+import { SITE_URL, THREADS_TEXT, UI } from './strings.mjs';
 
 export const POST_LIMIT = 500;
 export const MAX_LINKS_PER_POST = 5;
@@ -118,25 +118,26 @@ const pack = (units) => {
  * Appends the note link to the last text post, or adds a final post with it.
  * @param {Post[]} posts
  * @param {string} url
+ * @param {string} lang - Note language (selects the wording of the link post).
  * @returns {Post[]} Posts ending with the link.
  */
-const withLink = (posts, url) => {
+const withLink = (posts, url, lang) => {
   const last = posts[posts.length - 1];
   if (last?.kind === 'text' && fits(`${last.text}\n\n${url}`)) {
     return [...posts.slice(0, -1), { kind: 'text', text: `${last.text}\n\n${url}` }];
   }
-  return [...posts, { kind: 'text', text: `${THREADS_TEXT.readMore} ${url}` }];
+  return [...posts, { kind: 'text', text: `${(THREADS_TEXT[lang] ?? THREADS_TEXT[UI.lang]).readMore} ${url}` }];
 };
 
 /**
  * Splits a note into Threads posts.
- * @param {{ title: string, body: string, path: string }} note
+ * @param {{ title: string, body: string, path: string, lang?: string }} note
  * @returns {Post[]} The chain: first post is the head, the rest are replies; the last one holds the note link.
  */
 export const splitNote = (note) => {
   /** @type {Post[]} */
   const posts = [];
-  markdownToBlocks(note.body, note.path).forEach((blocks, segmentIndex) => {
+  markdownToBlocks(note.body, note.path, note.lang).forEach((blocks, segmentIndex) => {
     /** @type {Unit[]} */
     let units = segmentIndex === 0 ? [{ text: note.title, before: '', heading: true }] : [];
     /**
@@ -162,7 +163,7 @@ export const splitNote = (note) => {
     flush();
   });
 
-  const chain = withLink(posts, `${SITE_URL}${note.path}`);
+  const chain = withLink(posts, `${SITE_URL}${note.path}`, note.lang ?? UI.lang);
   if (chain.length === 1) return chain;
   return chain.map((post, index) => ({
     ...post,

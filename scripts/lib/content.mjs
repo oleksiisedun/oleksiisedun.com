@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { CORE_SCHEMA, load } from 'js-yaml';
+import { NOTE_LANGS, UI } from './strings.mjs';
 
 /** Manual split marker for the Threads splitter (stage 4); never rendered on the site. */
 export const THREADS_BREAK = '<!-- threads-break -->';
@@ -22,6 +23,7 @@ const CATEGORY_FILE = '_index.md';
  * @property {string} dir - Source directory (images live next to the note).
  * @property {string} title
  * @property {string} date - ISO `YYYY-MM-DD`.
+ * @property {string} lang - Language of the text (`NOTE_LANGS`); the site language unless frontmatter says otherwise.
  * @property {string[]} tags
  * @property {string} description
  * @property {string|null} icon - Emoji shown on cards (notes only; the default lives in `strings.mjs`).
@@ -77,6 +79,8 @@ export const buildEntry = (kind, file, category, { data, body }) => {
   if (typeof data.title !== 'string' || !data.title.trim()) fail('missing "title"');
   const date = String(data.date ?? '');
   if (!ISO_DATE.test(date) || Number.isNaN(Date.parse(date))) fail('"date" must be a valid YYYY-MM-DD');
+  const lang = data.lang ?? UI.lang;
+  if (typeof lang !== 'string' || !NOTE_LANGS.includes(lang)) fail(`"lang" must be one of: ${NOTE_LANGS.join(', ')}`);
   const tags = data.tags ?? [];
   if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) fail('"tags" must be a list of strings');
   if (data.description !== undefined && typeof data.description !== 'string') fail('"description" must be a string');
@@ -93,6 +97,7 @@ export const buildEntry = (kind, file, category, { data, body }) => {
     dir: '',
     title: /** @type {string} */ (data.title).trim(),
     date,
+    lang,
     tags: /** @type {string[]} */ (tags),
     description: typeof data.description === 'string' ? data.description.trim() : '',
     icon: typeof data.icon === 'string' && data.icon.trim() ? data.icon.trim() : null,

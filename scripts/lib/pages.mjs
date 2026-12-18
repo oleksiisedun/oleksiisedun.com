@@ -1,7 +1,17 @@
 // Page bodies for the home page, notes, categories, bookmarks and 404. Pure: entries in, HTML strings out.
 
 import { categoryHref, categoryTrail, flattenTree, neighbours } from './categories.mjs';
-import { breadcrumbs, cardGrid, noteList, pager, sectionTree, tagList, time, windowFrame } from './fragments.mjs';
+import {
+  breadcrumbs,
+  cardGrid,
+  langAttr,
+  noteList,
+  pager,
+  sectionTree,
+  tagList,
+  time,
+  windowFrame,
+} from './fragments.mjs';
 import { renderPage } from './layout.mjs';
 import { escapeHtml, renderMarkdown } from './render.mjs';
 import { UI } from './strings.mjs';
@@ -128,7 +138,7 @@ export const notePage = (note, tree, threadsUrl) => {
       tree,
       note.path,
       `<div class="note-body">
-<article class="note" data-pagefind-body>
+<article class="note" data-pagefind-body${langAttr(note.lang)}>
 ${breadcrumbs([...notesTrail(tree, note.category ?? '', true), { label: note.title }])}
 <h1>${escapeHtml(note.title)}</h1>
 <p class="meta">${time(note.date)}${tagList(note.tags)}</p>
@@ -222,9 +232,9 @@ ${
           const url = bookmark.url ?? '';
           return windowFrame(
             new URL(url).hostname,
-            `<h2><a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(bookmark.title)}</a></h2>
+            `<h2${langAttr(bookmark.lang)}><a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(bookmark.title)}</a></h2>
 <p class="meta">${time(bookmark.date)}${tagList(bookmark.tags)}</p>
-<div class="prose">${renderMarkdown(bookmark.body).html}</div>`,
+<div class="prose"${langAttr(bookmark.lang)}>${renderMarkdown(bookmark.body).html}</div>`,
             { className: 'card-window' },
           );
         })

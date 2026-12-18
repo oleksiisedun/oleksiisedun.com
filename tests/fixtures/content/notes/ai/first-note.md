@@ -1,4 +1,5 @@
 ---
+lang: uk
 title: Перша нотатка
 date: 2026-12-10
 tags: [ai, test]
