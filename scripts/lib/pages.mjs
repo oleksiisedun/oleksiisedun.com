@@ -12,6 +12,7 @@ import {
   time,
   windowFrame,
 } from './fragments.mjs';
+import { renderIcon } from './emblems.mjs';
 import { renderPage } from './layout.mjs';
 import { escapeHtml, renderMarkdown } from './render.mjs';
 import { UI } from './strings.mjs';
@@ -201,7 +202,7 @@ export const categoryPage = (category, tree) => {
       path,
       `<div class="docs-page">
 ${breadcrumbs(notesTrail(tree, category.path, false))}
-<h1><span aria-hidden="true">${escapeHtml(category.icon)}</span> ${escapeHtml(category.title)}</h1>
+<h1><span aria-hidden="true">${renderIcon(category.icon)}</span> ${escapeHtml(category.title)}</h1>
 ${category.description ? `<p class="lead">${escapeHtml(category.description)}</p>` : ''}
 ${intro}
 ${cardGrid(category.children, category.notes, { wide: true })}

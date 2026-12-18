@@ -1,6 +1,7 @@
 // HTML fragments shared by several pages: breadcrumbs, tags, listings, cards, section tree, pager, window frame. Pure.
 
 import { categoryHref } from './categories.mjs';
+import { renderIcon } from './emblems.mjs';
 import { ICONS } from './layout.mjs';
 import { escapeHtml } from './render.mjs';
 import { DEFAULT_NOTE_ICON, UI, plural } from './strings.mjs';
@@ -54,7 +55,7 @@ export const noteList = (notes) =>
  * @returns {string} HTML `<li>`.
  */
 const card = ({ href, icon, title, text }) =>
-  `<li><a class="card" href="${escapeHtml(href)}"><span class="card-icon" aria-hidden="true">${escapeHtml(icon)}</span><span class="card-title">${escapeHtml(title)}</span>${
+  `<li><a class="card" href="${escapeHtml(href)}"><span class="card-icon" aria-hidden="true">${renderIcon(icon)}</span><span class="card-title">${escapeHtml(title)}</span>${
     text ? `<span class="card-meta">${escapeHtml(text)}</span>` : ''
   }</a></li>`;
 

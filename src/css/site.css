@@ -356,6 +356,12 @@ button:disabled {
   margin-bottom: 0.4rem;
 }
 
+.emblem {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
 .card-title {
   font-weight: 700;
 }
