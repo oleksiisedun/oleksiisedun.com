@@ -1,6 +1,6 @@
 ---
 title: Software
 icon: 👨‍💻
-description: Програми, скрипти та інструменти, які я пишу
+description: Projects I build, software I use, and notes on setups and tools
 order: 1
 ---
