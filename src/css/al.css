@@ -273,10 +273,9 @@
   margin: 0 0 0 0.5rem;
 }
 
+/* On narrow screens it still stays beside the robot (never under it, where it would cover the name), so it only gets narrower. */
 @media (max-width: 56rem) {
   .al-hero .al-bubble {
-    top: 100%;
-    left: 0;
-    margin: 0.5rem 0 0;
+    max-width: calc(100vw - var(--al-size) - 3rem);
   }
 }

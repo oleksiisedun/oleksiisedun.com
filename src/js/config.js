@@ -58,7 +58,7 @@ export const AL_BLINK_DURATION = 160; // ms
 export const AL_BLINK_MIN_INTERVAL = 2500;
 export const AL_BLINK_MAX_INTERVAL = 5500;
 export const AL_IDLE_SLEEP_MS = 45_000; // no input for this long -> falls asleep
-export const AL_BUBBLE_MS = 3500;
+export const AL_BUBBLE_MS = 6000;
 export const AL_TALK_SYLLABLE_MS = 240; // one open-close of the mouth while speaking
 export const AL_TALK_SYLLABLES = 4;
 
