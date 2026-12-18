@@ -21,6 +21,7 @@ export const TRACKERS = [
     prefix: 'I have been serving in the National Guard of Ukraine for',
     date: '22.08.2024',
   },
+  { icon: 'fa-heart', label: 'Relationship', prefix: 'I have been in a relationship for', date: '14.08.2011' },
 ];
 
 // External endpoints
