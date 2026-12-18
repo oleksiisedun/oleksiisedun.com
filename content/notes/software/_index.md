@@ -1,6 +1,6 @@
 ---
 title: Software
 icon: 👨‍💻
-description: Projects I build, software I use, and notes on setups and tools
+description: Projects I build, software I use
 order: 1
 ---
