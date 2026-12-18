@@ -134,6 +134,20 @@ export const AL_COMMAND_REACTIONS = {
       bilingual('Скільки днів без цигарок! Горджуся.', 'So many days without cigarettes! Proud of you.'),
       bilingual('Час іде, а ми працюємо.', 'Time flies, and we keep working.'),
       bilingual('Сигари я кинув, а ти тримайся.', 'I quit cigars, and you hold on.'),
+      bilingual(
+        'У ІТ з 2011-го? Це ж майже вічність для багів.',
+        'In IT since 2011? That is nearly an eternity in bug years.',
+      ),
+      bilingual('Стосунки довші за мій аптайм. Заздрю.', 'A relationship longer than my uptime. I am jealous.'),
+      bilingual(
+        'Нацгвардія, ІТ і кохання. Хто тут багатозадачний?',
+        'National Guard, IT and love. Who is multitasking here?',
+      ),
+      bilingual('Без сигарет довше, ніж триває мій дебаг.', 'Smoke-free for longer than my debugging sessions last.'),
+      bilingual(
+        'Це не трекери, це досягнення з рівнями.',
+        'These are not trackers, these are achievements with levels.',
+      ),
     ],
   },
   clear: {
