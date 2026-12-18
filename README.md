@@ -7,18 +7,18 @@ Live at [oleksiisedun.com](https://oleksiisedun.com).
 ## Features
 
 - Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search (Ctrl K), mobile layout
-- Terminal in the hero: `help`, `notes`, `skills`, `contact`, `analytics`, `trackers`, `clear`
+- Terminal in the hero: `help`, `analytics`, `trackers`, `clear`
 - Bot (the code calls it Al; «Ел» in Ukrainian): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks (every phrase in Ukrainian and English, one picked at random) and falls asleep
 - Site analytics proxied through a Cloudflare Worker
 - Logo hover effect from dead.md: the letters scramble and settle back
 
 ## Tech
 
-Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts/build.mjs`, `markdown-it`, `highlight.js`, [Pagefind](https://pagefind.app/)) turns `content/` into static HTML in `dist/`. No framework or site generator. The planned rest of the redesign is in [docs/redesign-plan.md](docs/redesign-plan.md).
+Vanilla JS ES modules and plain CSS in the browser. A small Node build (`scripts/build.mjs`, `markdown-it`, `highlight.js`, [Pagefind](https://pagefind.app/)) turns `content/` into static HTML in `dist/`. No framework or site generator. The decisions behind the build are in [docs/redesign-plan.md](docs/redesign-plan.md).
 
 ## Architecture
 
-`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `Al` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). 
+`scripts/build.mjs` copies `src/` (CSS, JS, fonts, icons) into `dist/`, renders every note and bookmark in `content/` into HTML pages, writes `notes.json`, and runs Pagefind to index the result. In the browser, `site.js` wires the theme toggle, menu and search, creates `Al` robots, and on the home page boots `Terminal`. `Terminal` dispatches typed commands: static commands fetch `.txt` files from `commands/`; dynamic ones delegate to handlers in `handlers.js` (`analytics` calls the Cloudflare Worker proxy). Notes are posted to Threads after each deploy: `scripts/threads-publish.mjs` splits new notes into numbered posts and records them in `content/threads.json`.
 
 ```mermaid
 graph TD
@@ -26,6 +26,9 @@ graph TD
   Src[("src/\ncss, js, fonts,\nicons")] --> Build
   Build --> Dist[("dist/\nHTML pages, notes.json")]
   Build --> Pagefind["Pagefind\nsearch index"]
+  Content --> Threads["scripts/threads-publish.mjs\n(CI after deploy)"]
+  Threads --> Ledger[("content/threads.json")]
+  Threads -->|Graph API| ThreadsAPI[("Threads")]
   Pagefind --> Dist
 
   Site["site.js\n(theme, menu, search)"] --> Al["al.js\n(CSS 3D robot)"]
@@ -48,7 +51,7 @@ content/notes/<category>/_index.md   # optional: title, icon, description, order
 content/bookmarks/<slug>.md
 ```
 
-Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `draft: true`, `threads: false` (do not post to Threads); bookmarks also need `url`. Category names, icons and order come from an optional `_index.md` in the category folder (`title`, `icon`, `description`, `order`); folders nest to any depth. Notes take an optional `icon`.
+Frontmatter: `title`, `date` (YYYY-MM-DD) and optional `tags`, `description`, `lang` (`en` by default, or `uk`), `draft: true`, `threads: false` (do not post to Threads); bookmarks also need `url`. Category names, icons and order come from an optional `_index.md` in the category folder (`title`, `icon`, `description`, `order`); folders nest to any depth. Notes take an optional `icon`: an emoji, or `svg:<name>` for a custom emblem (`scripts/lib/emblems.mjs`; the same works in a category's `_index.md`).
 
 New notes are posted to Threads automatically after deploy (a chain of numbered posts ending with the note link); `npm run threads:preview` shows the split without publishing. Setup and rules: [docs/threads-setup.md](docs/threads-setup.md), [docs/redesign-plan.md](docs/redesign-plan.md).
 
@@ -71,7 +74,7 @@ Type a command at the terminal prompt and press Enter:
 
 ```
 $ help        # list available commands
-$ notes       # latest notes
+$ trackers    # life trackers (time since a date)
 $ analytics   # live site stats (needs the Worker to be reachable)
 ```
 
