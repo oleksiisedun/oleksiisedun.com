@@ -1,44 +1,45 @@
 ---
-lang: uk
-title: Рейти для Liftoff на RadioMaster Pocket
+lang: en
+title: Liftoff rates for the RadioMaster Pocket
 date: 2026-12-18
 tags: [fpv, liftoff, radiomaster-pocket, rates]
-description: "Рейти, експо та кут камери для спокійного літання поблизу перешкод у Liftoff на RadioMaster Pocket, і чому саме такі."
+description: "Rates, expo and camera angle for calm close-to-obstacles flying in Liftoff on the RadioMaster Pocket, and why they work."
 icon: 🎛️
+threads: false
 ---
 
-Поки я експериментально не підібрав ці рейти для RadioMaster Pocket, літати було важко: дрон різко реагував на малі відхилення стіків. Нижче налаштування для літання поблизу перешкод і кінематографічного польоту. Вони стабільно працюють у Liftoff і Liftoff: Micro Drones.
+Until I tuned these rates by trial and error for the RadioMaster Pocket, flying was hard: the drone reacted too sharply to small stick movements. Below are the settings for proximity and cinematic flying. They work well in both Liftoff and Liftoff: Micro Drones.
 
 ## Liftoff
 
-| Параметр | Значення |
+| Parameter | Value |
 | --- | --- |
 | Center Sensitivity | 80 |
 | Max Rate Roll/Pitch | 300 |
 | Max Rate Yaw | 250 |
 | Expo Roll/Pitch | 0.25 |
 | Expo Yaw | 0.20 |
-| Кут камери | 8° |
+| Camera angle | 8° |
 
 ## Liftoff: Micro Drones
 
-Ті самі рейти й кут камери, плюс Throttle Expo:
+The same rates and camera angle, plus Throttle Expo:
 
-| Параметр | Значення |
+| Parameter | Value |
 | --- | --- |
 | Throttle Expo | 0.40 |
 
-Throttle Expo пом'якшує реакцію на газ біля центру й на низькому газі, але не зменшує максимальний хід. Мікродрони на низькому газі смикаються сильніше за великі, тож це дає точніший контроль висоти й висіння.
+Throttle Expo softens the response near center and at low throttle without reducing the maximum throttle travel. Micro drones are twitchier at low throttle than full-size ones, so this gives finer control over altitude and hovering.
 
-## Чому ці значення працюють
+## Why these values work
 
-- **Center Sensitivity 80°/с** значно нижча за Max Rate. Малі відхилення стіка біля центру дають повільне й точне обертання, тому дрібні корекції (проліт крізь проміжки, утримання лінії повз перешкоду) передбачувані, а не різкі.
-- **Max Rate 300°/с (Roll/Pitch)** достатньо для швидких виправлень, але набагато менше за гоночні рейти (600–1000°/с і більше). Повне відхилення стіка не кидає дрон, а це важливо поруч із перешкодами.
-- **Max Rate 250°/с (Yaw)** нижча, бо рискання в такому польоті потрібне переважно для кадрування й орієнтації, а не для агресивних маневрів. Нижча стеля зменшує ризик «переверту» при точних корекціях.
-- **Expo Roll/Pitch 0.25** вирівнює криву біля центру (підсилює Center Sensitivity), але біля країв ходу стіка все ще дає повний Max Rate.
-- **Expo Yaw 0.20** трохи менша, щоб рискання лишалося прямішим: його Max Rate і так нижчий, тож центр не треба «приборкувати» так сильно.
-- **Кут камери 8°** це майже пласке кріплення для висіння й повільного обережного польоту. Крутіші кути (20° і більше) віддають точність і огляд заради швидкості вперед, а вона тут не потрібна.
+- **Center Sensitivity 80°/s** is well below the Max Rate. Small stick deflections near center produce slow, fine rotation, so micro-adjustments (threading gaps, holding a line past an obstacle) are predictable instead of twitchy.
+- **Max Rate 300°/s (Roll/Pitch)** is enough for quick recoveries, but far below racing rates (600–1000°/s and more). Full-stick inputs don't snap the aircraft around, which matters when flying close to obstacles.
+- **Max Rate 250°/s (Yaw)** is lower because yaw in this kind of flying is mostly for framing and orientation, not aggressive maneuvers. A lower ceiling reduces the risk of over-rotating during tight corrections.
+- **Expo Roll/Pitch 0.25** flattens the curve around center (reinforcing Center Sensitivity) while still reaching the full Max Rate near the stick limits.
+- **Expo Yaw 0.20** is slightly lower so yaw stays a bit more direct: its Max Rate is already lower, so the center needs less taming.
+- **Camera angle 8°** is a nearly flat mount, suited to hovering and slow, deliberate flying. Steeper angles (20°+) trade precision and visibility for forward speed, which isn't the goal here.
 
-## Підсумок
+## Summary
 
-Низька Center Sensitivity разом із помірними Max Rate й експо дає криву, яка біля центру спокійна й майже лінійна (там проходить більшість польоту поблизу перешкод), а на повному відхиленні все ще дає потрібні рейти для виправлень. Точність за замовчуванням, швидкість на вимогу.
+A low Center Sensitivity combined with moderate Max Rates and moderate expo gives a curve that is calm and near-linear around center, where most proximity flying happens, while still reaching capable rates at full deflection for recoveries. Precision by default, speed on demand.
