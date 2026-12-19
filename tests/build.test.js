@@ -41,7 +41,7 @@ test('build excludes drafts, copies images next to the note and writes listings'
   assert.doesNotMatch(notes, /Чернетка/);
 
   const bookmarks = readFileSync(join(outDir, 'bookmarks/index.html'), 'utf8');
-  assert.match(bookmarks, /<a href="https:\/\/example\.org\/article" rel="noopener">Корисне посилання<\/a>/);
+  assert.match(bookmarks, /<a href="https:\/\/example\.org\/article" target="_blank" rel="noopener noreferrer">Корисне посилання<\/a>/);
   assert.match(bookmarks, /Мій коментар до закладки/);
 });
 

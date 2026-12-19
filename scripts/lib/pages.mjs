@@ -233,7 +233,7 @@ ${
           const url = bookmark.url ?? '';
           return windowFrame(
             new URL(url).hostname,
-            `<h2${langAttr(bookmark.lang)}><a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(bookmark.title)}</a></h2>
+            `<h2${langAttr(bookmark.lang)}><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(bookmark.title)}</a></h2>
 <p class="meta">${time(bookmark.date)}${tagList(bookmark.tags)}</p>
 <div class="prose"${langAttr(bookmark.lang)}>${renderMarkdown(bookmark.body).html}</div>`,
             { className: 'card-window' },
