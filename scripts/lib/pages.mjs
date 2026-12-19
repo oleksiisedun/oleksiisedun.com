@@ -125,7 +125,7 @@ export const notePage = (note, tree, threadsUrl) => {
         .join('')}</ul></details></aside>`
     : '';
   const discuss = threadsUrl
-    ? `<p class="discuss"><a class="btn" href="${escapeHtml(threadsUrl)}" rel="noopener">${UI.discuss} →</a></p>`
+    ? `<p class="discuss"><a class="btn" href="${escapeHtml(threadsUrl)}" target="_blank" rel="noopener noreferrer">${UI.discuss} →</a></p>`
     : '';
   return renderPage({
     title: note.title,
