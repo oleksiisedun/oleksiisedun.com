@@ -52,7 +52,14 @@ const initMenu = () => {
   };
   toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('menu-open')));
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
+    if (event.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+    setOpen(false);
+    /** @type {HTMLElement} */ (toggle).focus();
+  });
+  document.addEventListener('click', (event) => {
+    const target = /** @type {Element} */ (event.target);
+    if (!document.body.classList.contains('menu-open')) return;
+    if (target.closest('.site-menu a') || !target.closest('.site-header, .tree')) setOpen(false);
   });
 };
 

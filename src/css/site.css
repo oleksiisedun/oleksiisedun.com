@@ -206,11 +206,14 @@ button:disabled {
   text-decoration: none;
 }
 
-.btn:hover,
-.search-btn:hover,
-.icon-btn:hover {
-  border-color: var(--accent);
-  color: var(--text);
+/* Hover only where a pointer exists, so a tap on a touch screen does not leave the accent border stuck. */
+@media (hover: hover) {
+  .btn:hover,
+  .search-btn:hover,
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
 }
 
 .btn {
@@ -487,8 +490,14 @@ kbd {
 }
 
 [data-theme='dark'] .icon-sun,
-[data-theme='light'] .icon-moon {
+[data-theme='light'] .icon-moon,
+.burger .icon-close,
+.burger[aria-expanded='true'] .icon-menu {
   display: none;
+}
+
+.burger[aria-expanded='true'] .icon-close {
+  display: block;
 }
 
 .site-footer {
@@ -983,18 +992,42 @@ kbd {
 @media (max-width: 56rem) {
   .burger {
     display: inline-flex;
+    order: 2;
   }
 
   .site-header {
     flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  /* Row: logo, search, theme, burger; the menu wraps below. */
+  .logo {
+    margin-right: auto;
+  }
+
+  .site-actions {
+    order: 1;
+    gap: 0.5rem;
   }
 
   .site-menu {
+    order: 3;
     display: none;
     flex: 1 0 100%;
     flex-direction: column;
     align-items: stretch;
     padding-bottom: 0.5rem;
+  }
+
+  .search-btn {
+    width: 2.25rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .search-btn span {
+    display: none;
   }
 
   .menu-open .site-menu {
@@ -1003,8 +1036,19 @@ kbd {
 
   .site-nav {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 0;
     margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .site-nav a {
+    padding: 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-nav a[aria-current] {
+    box-shadow: inset 2px 0 var(--accent);
   }
 
   .search-btn kbd {
