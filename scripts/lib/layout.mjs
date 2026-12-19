@@ -86,7 +86,7 @@ const searchDialog = `<dialog class="search" id="search" aria-label="${UI.search
 const footer = `<footer class="site-footer">
 <span>© ${new Date().getFullYear()} ${AUTHOR}</span>
 <nav class="footer-links" aria-label="Contacts">
-${CONTACT_LINKS.map((link) => `<a href="${link.href}" rel="noopener" aria-label="${link.label}" title="${link.label}">${ICONS[link.icon]}</a>`).join('\n')}
+${CONTACT_LINKS.map((link) => `<a href="${link.href}"${link.href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${link.label}" title="${link.label}">${ICONS[link.icon]}</a>`).join('\n')}
 </nav>
 </footer>`;
 
