@@ -241,7 +241,7 @@ export const COMMAND_EVENT = 'terminal-command';
 // Terminal timing
 export const SCROLL_REFLOW_DELAY = 50; // ms, allow DOM reflow before scrolling
 export const MOBILE_KEYBOARD_DELAY = 300; // ms, wait for mobile keyboard animation
-export const DESKTOP_POINTER_QUERY = '(hover: hover) and (pointer: fine)'; // devices with a physical keyboard and mouse: safe to autofocus
+export const DESKTOP_POINTER_QUERY = '(any-hover: hover) and (any-pointer: fine)'; // devices with a physical keyboard and mouse: safe to autofocus
 
 /**
  * @typedef {object} CommandConfig
