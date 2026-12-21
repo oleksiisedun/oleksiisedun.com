@@ -5,6 +5,7 @@ import {
   TYPING_DELAY,
   SCROLL_REFLOW_DELAY,
   MOBILE_KEYBOARD_DELAY,
+  DESKTOP_POINTER_QUERY,
   CSS_CLASS,
 } from './config.js';
 import { COMMAND_HANDLERS, handleStaticCommand, handleUnknownCommand } from './handlers.js';
@@ -33,8 +34,8 @@ export class Terminal {
    */
   init() {
     this.promptSpan.textContent = PROMPT_TEXT;
-    // Do not grab focus on load: the terminal sits in a page, and focusing would pop up the mobile keyboard.
-    this.setPromptReady(true, false);
+    // Focus on load so typing goes straight to the terminal, but not on touch devices, where it would pop up the keyboard.
+    this.setPromptReady(true, window.matchMedia(DESKTOP_POINTER_QUERY).matches);
     this.bindEvents();
   }
 
