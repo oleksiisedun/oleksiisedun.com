@@ -32,7 +32,6 @@ export const UI = {
   search: 'Search',
   searchPlaceholder: 'Search notes and bookmarks',
   searchEmpty: 'Nothing found',
-  searchClose: 'Close',
   theme: 'Toggle theme',
   discuss: 'Discuss on Threads',
   emptyList: 'Nothing here yet.',

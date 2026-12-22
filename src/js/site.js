@@ -134,7 +134,6 @@ const initSearch = () => {
   document.querySelectorAll('[data-search-open]').forEach((button) => {
     button.addEventListener('click', () => dialog.showModal());
   });
-  document.querySelector('[data-search-close]')?.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });

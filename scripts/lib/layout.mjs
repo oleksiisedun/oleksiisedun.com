@@ -78,7 +78,6 @@ const header = (section) => {
 const searchDialog = `<dialog class="search" id="search" aria-label="${UI.search}">
 <div class="search-box">
 <input type="search" placeholder="${UI.searchPlaceholder}" aria-label="${UI.search}" autocomplete="off" data-search-input>
-<button class="icon-btn search-close" type="button" aria-label="${UI.searchClose}" data-search-close>✕</button>
 </div>
 <ul class="search-results" data-search-results data-empty="${UI.searchEmpty}"></ul>
 </dialog>`;

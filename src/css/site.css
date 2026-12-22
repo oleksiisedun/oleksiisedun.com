@@ -940,13 +940,6 @@ button:disabled {
   padding: 0 0.75rem;
 }
 
-/* With a mouse, Esc or a click on the backdrop closes the dialog; touch screens keep the button. */
-@media (hover: hover) and (pointer: fine) {
-  .search-close {
-    display: none;
-  }
-}
-
 .search-results {
   list-style: none;
   margin: 0;
