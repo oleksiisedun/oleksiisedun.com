@@ -69,7 +69,7 @@ const header = (section) => {
 <nav class="site-nav" aria-label="${UI.menu}">${link('notes')}${link('bookmarks')}</nav>
 </div>
 <div class="site-actions">
-<button class="search-btn" type="button" aria-label="${UI.search}" data-search-open>${ICONS.search}<span>${UI.search}</span><kbd>Ctrl K</kbd></button>
+<button class="icon-btn" type="button" aria-label="${UI.search}" title="${UI.search}" data-search-open>${ICONS.search}</button>
 <button class="icon-btn" type="button" aria-label="${UI.theme}" data-theme-toggle>${ICONS.sun}${ICONS.moon}</button>
 </div>
 </header>`;
@@ -78,7 +78,7 @@ const header = (section) => {
 const searchDialog = `<dialog class="search" id="search" aria-label="${UI.search}">
 <div class="search-box">
 <input type="search" placeholder="${UI.searchPlaceholder}" aria-label="${UI.search}" autocomplete="off" data-search-input>
-<button class="icon-btn" type="button" aria-label="${UI.searchClose}" data-search-close>✕</button>
+<button class="icon-btn search-close" type="button" aria-label="${UI.searchClose}" data-search-close>✕</button>
 </div>
 <ul class="search-results" data-search-results data-empty="${UI.searchEmpty}"></ul>
 </dialog>`;

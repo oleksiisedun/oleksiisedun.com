@@ -195,7 +195,6 @@ button:disabled {
 /* Shared primitives */
 
 .btn,
-.search-btn,
 .icon-btn {
   font: inherit;
   color: var(--text);
@@ -209,7 +208,6 @@ button:disabled {
 /* Hover only where a pointer exists, so a tap on a touch screen does not leave the accent border stuck. */
 @media (hover: hover) {
   .btn:hover,
-  .search-btn:hover,
   .icon-btn:hover {
     border-color: var(--accent);
     color: var(--text);
@@ -466,23 +464,6 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.search-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  color: var(--muted);
-}
-
-kbd {
-  font: inherit;
-  font-size: 0.75rem;
-  padding: 0 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 0.25rem;
 }
 
 .burger {
@@ -959,6 +940,13 @@ kbd {
   padding: 0 0.75rem;
 }
 
+/* With a mouse, Esc or a click on the backdrop closes the dialog; touch screens keep the button. */
+@media (hover: hover) and (pointer: fine) {
+  .search-close {
+    display: none;
+  }
+}
+
 .search-results {
   list-style: none;
   margin: 0;
@@ -1020,16 +1008,6 @@ kbd {
     padding-bottom: 0.5rem;
   }
 
-  .search-btn {
-    width: 2.25rem;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .search-btn span {
-    display: none;
-  }
-
   .menu-open .site-menu {
     display: flex;
   }
@@ -1049,10 +1027,6 @@ kbd {
 
   .site-nav a[aria-current] {
     box-shadow: inset 2px 0 var(--accent);
-  }
-
-  .search-btn kbd {
-    display: none;
   }
 
   .hero,

@@ -6,7 +6,7 @@ Live at [oleksiisedun.com](https://oleksiisedun.com).
 
 ## Features
 
-- Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search (Ctrl K), mobile layout
+- Notes (by category) and bookmarks from Markdown files in `content/`; dark/light theme, search, mobile layout
 - Terminal in the hero: `help`, `analytics`, `trackers`, `clear`
 - Bot (the code calls it Al; «Ел» in Ukrainian): a CSS 3D robot that follows the pointer, blinks, shows emotions, speaks (every phrase in Ukrainian and English, one picked at random) and falls asleep
 - Site analytics proxied through a Cloudflare Worker

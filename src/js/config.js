@@ -80,7 +80,7 @@ export const AL_GREETING = bilingual('Привіт! Я Ел.', "Hi! I'm Al.");
 export const AL_PHRASES = [
   bilingual('Хочеш щось почитати?', 'Want to read something?'),
   bilingual('Спробуй команду help у терміналі.', 'Try the help command in the terminal.'),
-  bilingual('Ctrl K — пошук по нотатках.', 'Ctrl K searches the notes.'),
+  bilingual('Лупа вгорі шукає по нотатках.', 'The magnifier up top searches the notes.'),
   bilingual('Я просто стежу за курсором.', "I'm just following the cursor."),
   bilingual('Я не бот. Ну, майже.', "I'm not a bot. Well, almost."),
   bilingual('Тут тихо. Мені подобається.', "It's quiet here. I like it."),

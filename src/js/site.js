@@ -90,7 +90,7 @@ const resultItem = (data) => {
 };
 
 /**
- * Wires the Ctrl K search dialog backed by the Pagefind index generated at build time.
+ * Wires the search dialog backed by the Pagefind index generated at build time.
  * @returns {void}
  */
 const initSearch = () => {
@@ -141,13 +141,6 @@ const initSearch = () => {
   input.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(() => run(input.value), SEARCH_DEBOUNCE_MS);
-  });
-  document.addEventListener('keydown', (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      if (dialog.open) dialog.close();
-      else dialog.showModal();
-    }
   });
 };
 
