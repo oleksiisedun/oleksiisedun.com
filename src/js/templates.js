@@ -55,7 +55,7 @@ export const generateAnalyticsTemplate = (data) => {
 
 /**
  * @typedef {object} RenderedTracker
- * @property {string} icon - Font Awesome icon class (e.g. `fa-smoking-ban`).
+ * @property {string} icon - Font Awesome icon class (e.g. `fa-laptop-code`).
  * @property {string} label - Short heading for the tracker.
  * @property {string} sentence - Full HTML sentence describing the elapsed duration.
  */
