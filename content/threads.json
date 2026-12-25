@@ -1,4 +1,16 @@
 {
+  "hardware/bluetti-premium-100-v2-wont-turn-on": {
+    "total": 5,
+    "hash": "32e72074d5e120a4",
+    "posts": [
+      "18145275829622666",
+      "17923431897471616",
+      "18114077660223370",
+      "18124375619280931",
+      "17970356559032745"
+    ],
+    "url": "https://www.threads.com/@oleksiisedun/post/DhXeibdG-uR"
+  },
   "software/android-obsidian-sync": {
     "total": 7,
     "hash": "4b1fed0af343c56c",
