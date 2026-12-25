@@ -25,6 +25,10 @@ Run `check` after edits. Individual scripts:
 
 CI (`.github/workflows/check.yml`) runs the same checks on pushes to `main` and on PRs. `.github/workflows/deploy.yml` runs `npm run build` and publishes `dist/` to GitHub Pages on pushes to `main`.
 
+## Publishing to Threads
+
+Pushing a new note to `main` publishes it to Threads automatically (deploy → `threads.yml`). Before pushing one, run `npm run threads:preview -- <category>/<slug>`, show the full post text to the user and wait for explicit approval. Notes with `draft: true` or `threads: false` are never published.
+
 ## Architecture
 
 - `content/notes/<category>[/<subcategory>…]/<slug>.md`, `content/bookmarks/<slug>.md` — the content (frontmatter: `title`, `date`, `tags`, `description`, `lang` (`en` default, or `uk`; the interface is English, notes may be in either), `icon` (emoji for cards, or `svg:<name>` for a custom emblem from `scripts/lib/emblems.mjs`), `draft`, `url` for bookmarks, `threads`). Categories nest to any depth; a folder's `_index.md` (frontmatter `title`, `icon`, `description`, `order`; body = intro on the category page) holds its metadata, and without it the folder name is the title. No `CATEGORY_NAMES` list: names, icons and order come from `_index.md`.
