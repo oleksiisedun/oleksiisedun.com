@@ -30,7 +30,19 @@ export const resolveUrl = (href, notePath) => {
 };
 
 /**
- * Flattens inline tokens to text. Links become `text (url)`, images are collected separately.
+ * Whether a URL points to a file lying next to the note (served under the note's own page).
+ * @param {string} url - Absolute URL.
+ * @param {string} notePath
+ * @returns {boolean} True for a note's attached file.
+ */
+const isNoteFile = (url, notePath) => {
+  const page = `${SITE_URL}${notePath}`;
+  return url !== page && url.startsWith(page) && !url.startsWith(`${page}#`);
+};
+
+/**
+ * Flattens inline tokens to text. Links become `text (url)`, except links to the note's attached files,
+ * which keep only their label (the post chain ends with the note link). Images are collected separately.
  * @param {import('markdown-it').Token[]} children
  * @param {string} notePath
  * @returns {{ text: string, images: { src: string, alt: string }[] }} Text and the images found.
@@ -53,7 +65,7 @@ const inlineToText = (children, notePath) => {
     } else if (token.type === 'link_close') {
       const href = hrefs.pop();
       const label = text.slice(linkStarts.pop() ?? 0);
-      if (href && label !== href) text += ` (${href})`;
+      if (href && label !== href && !isNoteFile(href, notePath)) text += ` (${href})`;
     } else if (token.type === 'image') {
       const src = resolveUrl(token.attrGet('src') ?? '', notePath);
       if (src) images.push({ src, alt: token.content });

@@ -133,6 +133,14 @@ describe('splitNote', () => {
 });
 
 describe('markdownToBlocks / resolveUrl', () => {
+  it("keeps only the label of links to the note's attached files", () => {
+    const [[block]] = markdownToBlocks('[start.sh](start.sh) and [other](../other/)', PATH);
+    assert.deepEqual(block, {
+      type: 'paragraph',
+      text: 'start.sh and other (https://oleksiisedun.com/notes/ai/other/)',
+    });
+  });
+
   it('resolves relative URLs against the note page and rejects other schemes', () => {
     assert.equal(resolveUrl('a.png', PATH), `${URL_OF_NOTE}a.png`);
     assert.equal(resolveUrl('/x/', PATH), 'https://oleksiisedun.com/x/');
