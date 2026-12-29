@@ -6,6 +6,7 @@ local FONT   = 'Ubuntu'
 local ACCENT = {0.53, 0.81, 0.29}  -- зелений Mint
 local WARN   = {0.98, 0.70, 0.20}
 local CRIT   = {0.95, 0.33, 0.31}
+local UPLOAD = {0.36, 0.68, 0.95}  -- вивантаження; жовтий лишається для попереджень
 local TEXT   = {0.93, 0.94, 0.95}
 local DIM    = {0.62, 0.65, 0.69}
 local BG     = {0.07, 0.08, 0.10, 0.72}  -- останнє число: непрозорість панелі
@@ -155,14 +156,6 @@ local function gpu()
     return {pct = 0, value = '—', label = 'GPU'}
 end
 
-local function battery()
-    for _, n in ipairs({'BAT0', 'BAT1', 'BATT'}) do
-        local base = '/sys/class/power_supply/' .. n
-        local c = tonumber(read(base .. '/capacity') or '')
-        if c then return c, read(base .. '/status') end
-    end
-end
-
 local function mounted(point)
     for line in io.lines('/proc/mounts') do
         if line:match('^%S+ (%S+) ') == point then return true end
@@ -194,6 +187,73 @@ local function speed(kib)
     return string.format('%.0f KB/s', kib)
 end
 
+-- Батарея: потужність, час і знос прямо з /sys
+local power_hist = {}
+
+local function battery_info()
+    for _, n in ipairs({'BAT0', 'BAT1', 'BATT'}) do
+        local base = '/sys/class/power_supply/' .. n
+        local function v(name) return tonumber(read(base .. '/' .. name) or '') end
+        if v('capacity') then
+            local volts = (v('voltage_min_design') or v('voltage_now') or 0) / 1e6
+            local function wh(kind)  -- енергія в Вт·год (деякі батареї дають лише заряд)
+                local e = v('energy_' .. kind)
+                if e then return e / 1e6 end
+                local c = v('charge_' .. kind)
+                if c and volts > 0 then return c / 1e6 * volts end
+            end
+            local watts = v('power_now') and math.abs(v('power_now')) / 1e6
+            if not watts and v('current_now') and v('voltage_now') then
+                watts = math.abs(v('current_now')) / 1e6 * v('voltage_now') / 1e6
+            end
+            return {status = read(base .. '/status') or 'Unknown', watts = watts,
+                    now = wh('now'), full = wh('full'), design = wh('full_design'),
+                    cycles = v('cycle_count'), pct = v('capacity')}
+        end
+    end
+end
+
+-- Час рахується із середньої за 30 замірів потужності, щоб не стрибав
+local last_status
+local function time_left(b)
+    if b.status ~= last_status then power_hist, last_status = {}, b.status end
+    if not (b.watts and b.watts > 0.5 and b.now and b.full) then return nil end
+    power_hist[#power_hist + 1] = b.watts
+    if #power_hist > 30 then table.remove(power_hist, 1) end
+    local sum = 0
+    for _, w in ipairs(power_hist) do sum = sum + w end
+    local avg = sum / #power_hist
+    local h, what
+    if b.status == 'Discharging' then h, what = b.now / avg, 'left'
+    elseif b.status == 'Charging' then h, what = math.max(0, b.full - b.now) / avg, 'to full'
+    else return nil end
+    local m = math.floor(h * 60 + 0.5)
+    return string.format('%d h %02d min %s', math.floor(m / 60), m % 60, what)
+end
+
+-- Пінг запускається у фоні, щоб не зупиняти малювання
+local PING_HOST = '1.1.1.1'
+local ping_file = (os.getenv('XDG_RUNTIME_DIR') or '/tmp') .. '/conky-ping'
+local ping_at = 0
+
+local function ping()
+    if os.time() - ping_at >= 5 then
+        ping_at = os.time()
+        os.execute("(LC_ALL=C ping -n -c 1 -W 2 " .. PING_HOST ..
+            " | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p' > '" .. ping_file .. ".tmp'; mv '" ..
+            ping_file .. ".tmp' '" .. ping_file .. "') >/dev/null 2>&1 &")
+    end
+    return tonumber(read(ping_file) or '')
+end
+
+-- Обрізання довгої назви без розриву UTF-8 символів
+local function shorten(s, max)
+    local chars = {}
+    for ch in s:gmatch('[%z\1-\127\194-\244][\128-\191]*') do chars[#chars + 1] = ch end
+    if #chars <= max then return s end
+    return table.concat(chars, '', 1, max - 1) .. '…'
+end
+
 local function draw()
     local R = W - PAD  -- правий край
 
@@ -206,20 +266,13 @@ local function draw()
     -- кільця: крайні впираються в поля
     local cpu, mem = num('${cpu cpu0}'), num('${memperc}')
     local g = gpu()
-    local bat, status = battery()
-    local r, cy = 29, 116
+    local r, cy = 32, 119
     local x0 = PAD + r + 3.5
-    local step = (W - 2 * x0) / 3
+    local step = (W - 2 * x0) / 2
     ring(x0, cy, r, cpu, cpu .. '%', 'CPU', level(cpu, 70, 90))
     ring(x0 + step, cy, r, mem, mem .. '%', 'RAM', level(mem, 75, 90))
     ring(x0 + 2 * step, cy, r, g.pct, g.value, g.label)
-    if bat then
-        local c = bat <= 15 and CRIT or bat <= 30 and WARN or ACCENT
-        ring(x0 + 3 * step, cy, r, bat, bat .. '%', status == 'Charging' and 'Charging' or 'Battery', c)
-    else
-        ring(x0 + 3 * step, cy, r, 0, '—', 'Battery')
-    end
-    local y = 180
+    local y = 186
     text(PAD, y, 'RAM ' .. size('${mem} / ${memmax}'), F_SMALL, DIM)
     text(R, y, 'swap ' .. parse('${swapperc}') .. '%', F_SMALL, DIM, 'right')
 
@@ -268,19 +321,54 @@ local function draw()
         for _, v in ipairs(down_hist) do peak = math.max(peak, v) end
         for _, v in ipairs(up_hist) do peak = math.max(peak, v) end
         text(R, title_y, iface, F_SMALL, DIM, 'right')
+        if read('/sys/class/net/' .. iface .. '/phy80211/name') then
+            local ssid = parse('${wireless_essid ' .. iface .. '}')
+            local q = num('${wireless_link_qual_perc ' .. iface .. '}')
+            text(PAD, y, shorten(ssid, 28), F_BODY, TEXT, nil, true)
+            text(R, y, 'signal ' .. string.format('%.0f%%', q), F_BODY,
+                 q < 25 and CRIT or q < 40 and WARN or ACCENT, 'right')
+            y = y + ROW + 2
+        end
         arrow(PAD + 5, y, 1, ACCENT)
         text(PAD + 16, y, speed(down), F_BODY, ACCENT, nil, true)
-        local ux = text(R, y, speed(up), F_BODY, WARN, 'right', true)
-        arrow(ux - 11, y, -1, WARN)
+        local ux = text(R, y, speed(up), F_BODY, UPLOAD, 'right', true)
+        arrow(ux - 11, y, -1, UPLOAD)
         graph(PAD, y + 10, W - 2 * PAD, 36, down_hist, peak, ACCENT)
-        graph(PAD, y + 10, W - 2 * PAD, 36, up_hist, peak, WARN)
+        graph(PAD, y + 10, W - 2 * PAD, 36, up_hist, peak, UPLOAD)
         color(TEXT, 0.10)
         cairo_set_line_width(cr, 1)
         cairo_move_to(cr, PAD, y + 46); cairo_line_to(cr, R, y + 46); cairo_stroke(cr)
         y = y + 64
         text(PAD, y, 'IP ' .. parse('${addr ' .. iface .. '}'), F_SMALL, DIM)
+        local ms = ping()
+        text(R, y, ms and string.format('ping %.0f ms', ms) or 'ping —', F_SMALL,
+             not ms and WARN or ms >= 100 and WARN or DIM, 'right')
     else
         text(PAD, y, 'not connected', F_BODY, DIM)
+    end
+
+    -- батарея
+    local b = battery_info()
+    if b then
+        local title = y + GAP
+        y = section(title, 'BATTERY')
+        text(R, title, b.status, F_SMALL, DIM, 'right')
+        local c = b.pct <= 15 and CRIT or b.pct <= 30 and WARN or ACCENT
+        text(PAD, y, b.pct .. '%', F_BODY, c, nil, true)
+        if b.watts and b.watts >= 0.05 then text(PAD + 44, y, string.format('%.1f W', b.watts), F_BODY, TEXT) end
+        local left = time_left(b)
+        if left then text(R, y, left, F_BODY, TEXT, 'right') end
+        y = y + ROW
+        if b.full and b.design and b.design > 0 then
+            local health = math.min(100, b.full / b.design * 100)
+            local hc = health < 60 and CRIT or health < 80 and WARN or DIM
+            text(PAD, y, string.format('health %.0f%%', health), F_SMALL, hc)
+        else
+            text(PAD, y, 'health: no data', F_SMALL, DIM)
+        end
+        if b.cycles and b.cycles > 0 then
+            text(R, y, b.cycles .. ' cycles', F_SMALL, DIM, 'right')
+        end
     end
 
     -- процеси
