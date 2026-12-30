@@ -1,20 +1,19 @@
 ---
-lang: uk
-title: "Дрібний баг у Cinnamon? Виправте його розширенням із ШІ"
+title: "Cinnamon clock redraw fix"
 date: 2026-12-30
 tags: [linux-mint, cinnamon, ai]
-description: "Годинник на панелі Cinnamon залишає сліди старих цифр. Маленьке розширення, написане з ШІ, обходить цей баг, доки виправлення не потрапило в систему."
+description: "The Cinnamon panel clock leaves traces of old digits. A small extension, written with AI, works around the bug until the fix reaches the system."
 icon: 🕒
 threads: false
 ---
 
-Годинник на панелі Linux Mint лишає на собі шматки старих цифр. Дрібниця, але дратує щохвилини. [Баг відкритий](https://github.com/linuxmint/cinnamon/issues/13030) із серпня 2025 року.
+The Linux Mint panel clock keeps leftover pieces of old digits on top of itself. A small thing, but it annoys you every minute. [The bug has been open](https://github.com/linuxmint/cinnamon/issues/13030) since August 2025.
 
-Відтворюється не в усіх. Підозрюю, причина в коефіцієнті масштабування тексту, який у мене змінений.
+Not everyone can reproduce it. I suspect the cause is the text scaling factor, which I have changed from the default.
 
-Чекати не обов’язково: з ШІ легко додати розширення Cinnamon, яке виправить таку дрібницю. Моє перемальовує годинник після кожної зміни часу: два файли в домашній теці, без root. Перевірено: працює на 100%.
+You don't have to wait: with AI it is easy to add a Cinnamon extension that fixes a small thing like this. Mine redraws the clock after each time change: two files in your home folder, no root. I have checked it: it works 100%.
 
-Вставте в термінал:
+Paste this into a terminal:
 
 ```bash
 d=~/.local/share/cinnamon/extensions/clock-redraw@local
@@ -72,4 +71,4 @@ function disable() {
 END
 ```
 
-Увімкніть «Clock redraw fix» у «Системні параметри» → «Розширення». Коли [виправлення в Muffin](https://github.com/linuxmint/muffin/pull/952) вийде, видаліть.
+Enable "Clock redraw fix" in System Settings → Extensions (restart Cinnamon if it is not listed). Remove it once [the fix in Muffin](https://github.com/linuxmint/muffin/pull/952) lands.
