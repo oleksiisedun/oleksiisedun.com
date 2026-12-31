@@ -160,11 +160,6 @@
   stroke-width: 1.2;
 }
 
-.al-glare {
-  fill: var(--al-glare);
-  opacity: 0.06;
-}
-
 .al-shell {
   fill: var(--al-shell);
 }

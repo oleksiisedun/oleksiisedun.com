@@ -90,9 +90,6 @@ const eyeMarkup = ({ side, cx, cy, inner }) => {
 const frontMarkup = () => `<svg class="al-art" viewBox="28 22 144 144" role="img" aria-label="Al / Ел">
 <rect class="al-glass" x="32" y="26" width="136" height="134" rx="12"/>
 <rect class="al-screen" x="${SCREEN.x}" y="${SCREEN.y}" width="${SCREEN.width}" height="${SCREEN.height}" rx="6"/>
-<g transform="${SCREEN_REMAP}">
-<polygon class="al-glare" points="52,59 94,59 60,129 52,129"/>
-</g>
 <circle class="al-lens" cx="100" cy="150" r="4"/>
 <circle class="al-sensor" cx="62.6" cy="148" r="1"/>
 <circle class="al-sensor" cx="117.5" cy="148" r="1"/>

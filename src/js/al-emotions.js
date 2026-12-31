@@ -35,7 +35,7 @@ export const EYES = [
 ];
 /** The closed mouth is wide and thin; talking makes it narrower and taller. */
 export const MOUTH = { cx: 101, cy: 103.3, width: 31.2, height: 1.4 };
-/** Maps what was drawn for the earlier, smaller screen (glare, blush) onto this one. */
+/** Maps what was drawn for the earlier, smaller screen (the blush) onto this one. */
 export const SCREEN_REMAP = 'translate(-6.74 -6.71) scale(1.0674)';
 
 /**
